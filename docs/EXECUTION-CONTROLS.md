@@ -59,7 +59,9 @@ Reconfiguring either invalidates all batch
 approvals, increments the generation, and retains that original historical
 snapshot; it never stores raw batch briefs in controls state. Version-1 and
 version-2 manager history remains inspectable in the existing execution
-record. Older readers fail closed on additive versioned records.
+record. The version-1 contract rejects additive versioned records. The public
+snapshot includes that contract, not the historical pre-version-2 reader;
+tests check the contract boundary but do not execute that historical reader.
 
 `configure_controls(root, policy, dry_run=False)` stores a generation-bound
 policy in private metadata beside the existing manager lock. Every configure
