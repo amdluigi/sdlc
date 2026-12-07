@@ -668,6 +668,12 @@ internal capabilities require an explicitly approved PRD before planning or
 implementation. Bug fixes, refactors, maintenance, and small internal tools
 use the lighter change-contract path unless they introduce a new capability.
 
+For a new capability, SDLC guidance calls for using relevant existing evidence
+before asking questions, explaining trade-offs for consequential choices, and
+playing back the proposed behavior for correction before requesting explicit
+PRD approval. A qualifying current approved requirements artifact is reused
+without a duplicate interview. Agent behavior depends on the host and model.
+
 When the project has no established convention, create a PRD at:
 
 ```text

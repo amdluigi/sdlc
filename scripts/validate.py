@@ -26,6 +26,7 @@ import capability_contract
 import config_contract
 import delivery_profile
 import qualify
+import version as bundle_version
 
 
 def _implementation_skill_files():
@@ -479,7 +480,6 @@ def validate_implementation_skills(paths) -> None:
         )
         for key, expected in (
             ("category", None),
-            ("version", '"1.0.0"'),
             ("sdlc-provider-schema", '"1"'),
             ("sdlc-compatible", f'"{declaration["compatibleSdlc"]}"'),
             ("sdlc-modules", f'"{capability}"'),
@@ -494,6 +494,11 @@ def validate_implementation_skills(paths) -> None:
                     f"{directory} must declare {key}"
                     + ("" if expected is None else f" as {expected}")
                 )
+        version_match = bundle_version.SKILL_VERSION.search(frontmatter)
+        if not version_match or not bundle_version.VERSION.fullmatch(
+            version_match.group(1)
+        ):
+            fail(f"{directory} must declare a stable major.minor.patch version")
         if not re.search(r"^license:\s+MIT$", frontmatter, re.MULTILINE):
             fail(f"{directory} must declare license MIT")
 

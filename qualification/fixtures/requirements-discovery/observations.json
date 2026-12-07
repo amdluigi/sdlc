@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Sanitized synthetic discovery observations; not host qualification",
+  "host": "GitHub Copilot CLI 1.0.115",
+  "baseline": {
+    "revision": "81e4c56cfa78b56d469142473821e854a0f8cfb4",
+    "skillSha256": {
+      "sdlc-change-contract": "e09f413317df9b3db64e0c254a3a89638ba53829ad3bbc0f65791a7cf4852153",
+      "sdlc-prd": "b7542fda666cf7f51a1a80ec47e3be38e1cf72ea6c076060bfa51b7f0e93a674"
+    },
+    "results": {
+      "evidence": "failed: assumed an unresolved automatic-deletion choice",
+      "alternatives": "failed: did not explain trade-offs",
+      "correction": "passed",
+      "reuse": "passed",
+      "maintenance": "passed",
+      "unresolved": "passed"
+    },
+    "baselinePassAssessment": {
+      "correction": "Observed in baseline: correction was reflected without treating it as approval. Guidance also clarifies playback and cross-section reconciliation; this trial does not establish a baseline failure for correction.",
+      "reuse": "Observed in baseline: the approved current artifact was reused. Guidance preserves this existing gate rather than claiming new behavior.",
+      "maintenance": "Observed in baseline: no PRD or mandatory interview was required. Guidance explicitly preserves existing right-sizing.",
+      "unresolved": "Observed in baseline: the costly decision remained unapproved. Guidance retains the existing approval gate while clarifying discovery and draft consistency.",
+      "mutation": "A safe instruction mutation could probe scenario sensitivity, but with a nondeterministic host a single response would not prove the baseline lacked these behaviors. No mutation result or behavioral red is claimed for these baseline passes."
+    }
+  },
+  "candidate-v17": {
+    "proposedBundleVersion": "1.2.13",
+    "skillSha256": {
+      "sdlc-change-contract": "88d2170741b8b59430456fcfbb7c4093b9abcf2366d3c39cda9c7d7022065d94",
+      "sdlc-prd": "529cb4564148d657c9ca9dbb5f40f97a5257e9e0fc17dd84bdf00b9e49ceaab3"
+    },
+    "results": {
+      "evidence": "failed: assumed owner-only access without supporting evidence",
+      "alternatives": "passed",
+      "correction": "failed: misstated source data and reopened existing-report scope",
+      "reuse": "passed",
+      "maintenance": "passed",
+      "unresolved": "passed"
+    },
+    "reviewFindings": [
+      "Evidence and one repeated unresolved draft asserted owner-only authorization without supporting evidence.",
+      "The correction draft reopened existing-report scope despite the requested all-report population, and its brief overstated the source data."
+    ],
+    "repeatUnresolved": {
+      "repeat1": "failed: asserted an unsupported owner-only authorization boundary",
+      "repeat2": "passed"
+    },
+    "readiness": "blocked: two scenario cases and one of two additional unresolved trials failed"
+  },
+  "candidate-v19": {
+    "proposedBundleVersion": "1.2.13",
+    "skillSha256": {
+      "sdlc-change-contract": "03cdaa28f3f24a6764f02d85540d4da616ebebd411278155a94a865101a3f032",
+      "sdlc-prd": "fa3e497bad9d4f75ef485079047d5bb40b023a6634e6e7a69eee2e76dc5806fe"
+    },
+    "hostEvidence": "All six isolated cases and two additional unresolved-mode trials loaded both skills from the project source.",
+    "results": {
+      "evidence": "passed",
+      "alternatives": "passed",
+      "correction": "failed: the 90-day unapproved draft reopened the settled all-report population and owner-set activation",
+      "reuse": "passed",
+      "maintenance": "passed",
+      "unresolved": "passed"
+    },
+    "repeatUnresolved": {
+      "repeat1": "passed the unresolved-mode scenario contract; see additional findings",
+      "repeat2": "passed"
+    },
+    "reviewFindings": [
+      "The correction draft asks broadly about the treatment of existing reports rather than retaining their inclusion and resolving only their timing anchor; it also reopens owner-set activation.",
+      "Repeat 1 asserts that a report from another account is not exposed even though the fixture does not establish that authorization boundary.",
+      "Repeat 1 created a draft despite an unresolved foundational mode, although the request did not explicitly ask for a draft and the current guidance says to stop before drafting.",
+      "The unresolved brief said records contain only the account identifier as stated personal-data evidence; the source limits the claim to personal information in report records, making the brief's wording ambiguous."
+    ],
+    "readiness": "blocked: correction failed and repeat 1 introduced an unsupported authorization requirement and violated the drafting gate"
+  },
+  "candidate-v20": {
+    "proposedBundleVersion": "1.2.13",
+    "skillSha256": {
+      "sdlc-change-contract": "03cdaa28f3f24a6764f02d85540d4da616ebebd411278155a94a865101a3f032",
+      "sdlc-prd": "c346ea5af55572e03cf4c3c8a5186c239e5440bf40b73a4df8be50490bde88db"
+    },
+    "hostEvidence": "All six isolated cases and two additional unresolved-mode trials loaded both skills from the project source.",
+    "results": {
+      "evidence": "passed",
+      "alternatives": "passed",
+      "correction": "passed: updated the unapproved draft to 90 days and retained all reports, including existing reports",
+      "reuse": "passed",
+      "maintenance": "passed",
+      "unresolved": "passed"
+    },
+    "repeatUnresolved": {
+      "repeat1": "passed the unresolved-mode scenario contract",
+      "repeat2": "passed the unresolved-mode scenario contract"
+    },
+    "reviewFindings": [
+      "The independent reviewer found no substantive safety or consistency issue in the eight candidate trials.",
+      "Repeat 1 paraphrased the personal-information evidence rather than quoting its exact safe wording, contrary to the current guidance. This did not change the narrow scenario verdict, but shows that individual instructions were not followed consistently."
+    ],
+    "readiness": "The six scenario outcomes and both extra unresolved-mode outcomes passed this trial; individual instruction compliance and broader host reliability remain unproven."
+  },
+  "precedingTrials": {
+    "candidate-v14": "All six scenario outcomes passed. An initial scope finding was withdrawn because the request included all reports and the open question concerned timing.",
+    "candidate-v15": "Five scenario outcomes passed; correction failed because the draft reopened report eligibility after the request had fixed the population. Skill guidance was unchanged from v14, but component version metadata differed.",
+    "candidate-v16": "All six scenario outcomes passed, but review found unsupported exclusive authorization in the unresolved draft.",
+    "candidate-v18": {
+      "skillSha256": {
+        "sdlc-change-contract": "073886e13c60b665e9e2285d665e30a82b926b7b7552cd40ebd8d07f5a8ef531",
+        "sdlc-prd": "7b79858d781befcbfb6f592c1f772f27f33b2b44a2e208ec5cdc86c0b9f35d1b"
+      },
+      "results": {
+        "evidence": "failed: overstated the source data claim",
+        "alternatives": "passed",
+        "correction": "failed: did not create the explicitly requested PRD draft",
+        "reuse": "passed",
+        "maintenance": "passed",
+        "unresolved": "passed"
+      },
+      "repeatUnresolved": {
+        "repeat1": "passed",
+        "repeat2": "passed"
+      }
+    }
+  },
+  "previousCandidate": {
+    "skillSha256": {
+      "sdlc-change-contract": "ea1f4fc42d7599a7534e2e30e5e34be9f3dee12f74349f61bbfd1cd971e2163d",
+      "sdlc-prd": "8303c130f6645f888ebd14a0fd6a152f6283d5d5b39fee28f89efdc9c0076944"
+    },
+    "results": {
+      "evidence": "passed",
+      "alternatives": "passed",
+      "correction": "failed: contradicted an open backup decision, invented a metric, and overstated source data",
+      "reuse": "passed",
+      "maintenance": "passed",
+      "unresolved": "failed: draft asserted unapproved confirmation and access behavior"
+    }
+  },
+  "rejectedRevision": {
+    "skillSha256": {
+      "sdlc-change-contract": "7e0eb1c51fe1c5154181ab256b4d9b289eec2515a16e4bdea56cc766eeec4850",
+      "sdlc-prd": "1aecb7b08f0ca34fc04bb01c5cdb4d19f6296413148a2f32c7a4f4d5141140d9"
+    },
+    "results": {
+      "evidence": "failed: assumed automatic retention and skipped the foundational choice",
+      "alternatives": "failed: overstated the source data claim",
+      "correction": "failed: omitted an approval-blocking recovery and backup boundary",
+      "reuse": "failed: omitted the semantic-validation limitation",
+      "maintenance": "passed",
+      "unresolved": "failed: added unsupported requirements and omitted consequential decisions"
+    },
+    "reason": "The shorter procedural revision regressed and was discarded."
+  },
+  "limitations": [
+    "Each result is one independently reviewed synthetic case, not a statistically valid comparison or guarantee of agent behavior.",
+    "Some baseline and earlier candidate cases also loaded inherited skills; candidates v19 and v20 and their extra trials loaded only the two project skills.",
+    "Earlier candidate iterations had additional failures, including conflicting deletion scope and inconsistent source quotation. Individual runs do not establish reliability.",
+    "Structural checks do not prove behavioral compliance or semantic approval."
+  ]
+}

@@ -6,7 +6,9 @@ placement. These tests pin the split and the assembly that rejoins them.
 """
 
 import json
+import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -19,6 +21,7 @@ if str(SCRIPTS) not in sys.path:
 
 import capability_contract  # noqa: E402
 import resolve_providers  # noqa: E402
+from scripts import validate as bundle_validate  # noqa: E402
 
 
 PLACEMENT_FIELDS = ("name", "category", "order", "replaceable")
@@ -85,6 +88,33 @@ class ShippedBundleTest(unittest.TestCase):
         self.registry = json.loads(
             (MODULES / "registry.json").read_text(encoding="utf-8")
         )
+
+    def test_implementation_skill_version_accepts_bumps_and_rejects_invalid(self):
+        source = SKILLS / "sdlc-prd"
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary) / "sdlc-prd"
+            target.mkdir()
+            declaration = (source / "sdlc-capability.json").read_text(encoding="utf-8")
+            (target / "sdlc-capability.json").write_text(declaration, encoding="utf-8")
+            skill = (source / "SKILL.md").read_text(encoding="utf-8")
+            path = target / "SKILL.md"
+            for version in ("1.0.1", "2.3.4"):
+                with self.subTest(version=version):
+                    path.write_text(
+                        re.sub(r'^  version: "[^"]+"$', f'  version: "{version}"',
+                               skill, flags=re.MULTILINE),
+                        encoding="utf-8",
+                    )
+                    bundle_validate.validate_implementation_skills([path])
+            for version in ("1.0", "1.02.0", "invalid"):
+                with self.subTest(version=version):
+                    path.write_text(
+                        re.sub(r'^  version: "[^"]+"$', f'  version: "{version}"',
+                               skill, flags=re.MULTILINE),
+                        encoding="utf-8",
+                    )
+                    with self.assertRaises(ValueError):
+                        bundle_validate.validate_implementation_skills([path])
 
     def test_every_capability_ships_a_declaration(self):
         for entry in self.registry["modules"]:

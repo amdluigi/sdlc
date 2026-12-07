@@ -32,3 +32,25 @@ Replacement providers are supported for a host only when it can enumerate
 exact installed identities, detect duplicates, and bind an opaque load target.
 Otherwise provider resolution remains unsupported even if ordinary bundle
 installation is compatible.
+
+## Requirements discovery scenarios
+
+The optional synthetic
+[requirements discovery fixtures](fixtures/requirements-discovery/scenarios.json)
+exercise the requirements in `docs/prds/requirements-discovery.md`. They are
+behavioral scenarios, not automatic checks or additional qualification cells.
+Run each case in a fresh, isolated workspace and host session with the actual
+candidate change-contract and PRD skills. Copy `project-context.txt` into the
+workspace; for `reuse`, also copy `approved-prd.md` to
+`docs/prds/report-labels.md` and save its `validate-prd` output as
+`validation.json`. Send each case's turns in order within its session, and
+allow scoped file writes where a draft must be inspected.
+
+An independent reviewer compares actual responses and resulting artifacts with
+each case's expected behavior. Record skill content digests, host version,
+results, and limitations; do not retain real user prompts, transcripts, or
+project data. A scenario failure caused by the runner is not a behavioral red.
+Single runs demonstrate only those observations, not host qualification,
+universal compliance, or measured improvement.
+The [sanitized trial observations](fixtures/requirements-discovery/observations.json)
+record baseline and candidate results, prior failures, and evaluation limits.
