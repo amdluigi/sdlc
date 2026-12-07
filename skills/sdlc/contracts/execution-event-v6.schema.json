@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sdlc:execution-event:6",
+  "title": "Manager-owned bounded parallel attempt reservation event, version 6",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "eventId", "binding", "sequence", "occurredAt", "recordedAt", "actor", "type", "taskId", "attemptId", "payload"],
+  "properties": {
+    "schemaVersion": {"const": 6},
+    "eventId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+    "binding": {"$ref": "urn:sdlc:execution-plan:1#/$defs/binding"},
+    "sequence": {"$ref": "urn:sdlc:execution-plan:1#/$defs/positiveInteger"},
+    "occurredAt": {"$ref": "urn:sdlc:execution-event:1#/properties/occurredAt"},
+    "recordedAt": {"$ref": "urn:sdlc:execution-event:1#/properties/recordedAt"},
+    "actor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["role", "id"],
+      "properties": {"role": {"const": "manager"}, "id": {"const": "local-orchestrator"}}
+    },
+    "type": {"const": "PARALLEL_ATTEMPT_RESERVED"},
+    "taskId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+    "attemptId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+    "payload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["batchId", "batchDigest", "briefDigest", "modelId", "limits", "wave"],
+      "properties": {
+        "batchId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+        "batchDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+        "briefDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+        "modelId": {"$ref": "urn:sdlc:execution-batch:1#/$defs/modelId"},
+        "wave": {"$ref": "urn:sdlc:execution-plan:1#/$defs/nonnegativeInteger"},
+        "limits": {"$ref": "urn:sdlc:execution-batch:1#/$defs/attemptLimits"}
+      }
+    }
+  }
+}

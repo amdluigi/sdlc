@@ -1,0 +1,19 @@
+{
+  "name": "sdlc-extension-packaging",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test:packaging": "node --test package.test.js",
+    "package:runtime": "node package-extension.js sdlc-runtime",
+    "package:dashboard": "node package-extension.js sdlc-dashboard"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1"
+  },
+  "overrides": {
+    "minimatch": "11.0.1"
+  }
+}

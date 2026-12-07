@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sdlc:execution-quality-report:1",
+  "title": "Accepted-task quality evidence report, version 1",
+  "description": "Read-only current-revision manager evidence, not a quality score or comparative claim.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "binding", "recordDigest", "tasks", "reportDigest"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "kind": {"const": "sdlc-accepted-task-quality-report"},
+    "binding": {"$ref": "urn:sdlc:execution-plan:1#/$defs/binding"},
+    "recordDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+    "tasks": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId", "taskDefinitionDigest", "resultId", "resultDigest", "acceptanceDigest",
+          "acceptanceBasis", "acceptedAttemptId", "attemptIds", "rejectionCount", "criterionCount"
+        ],
+        "properties": {
+          "taskId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+          "taskDefinitionDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+          "resultId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+          "resultDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+          "acceptanceDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+          "acceptanceBasis": {"enum": ["independent-operator-validation", "worker-verification-with-operator-judgment"]},
+          "acceptedAttemptId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+          "attemptIds": {
+            "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true,
+            "items": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"}
+          },
+          "rejectionCount": {"$ref": "urn:sdlc:execution-plan:1#/$defs/nonnegativeInteger"},
+          "criterionCount": {"$ref": "urn:sdlc:execution-plan:1#/$defs/nonnegativeInteger"}
+        }
+      }
+    },
+    "reportDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"}
+  }
+}

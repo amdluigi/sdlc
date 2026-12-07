@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sdlc:execution-parallel-recovery-inspection:1",
+  "title": "Parallel recovery inspection, version 1",
+  "description": "Read-only manager, isolated workspace, and per-attempt runtime inspection; never authorizes dispatch or recovery.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "kind", "executionId", "planRevision", "planDigest",
+    "recordDigest", "dispatch", "reservations", "reportDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "kind": {"const": "sdlc-parallel-recovery-inspection"},
+    "executionId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+    "planRevision": {"$ref": "urn:sdlc:execution-plan:1#/$defs/positiveInteger"},
+    "planDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+    "recordDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+    "dispatch": {"const": false},
+    "reservations": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId", "attemptId", "batchId", "batchDigest", "workspaceId", "sourceCommit",
+          "sourceTree", "workspaceStatus", "workspaceIssueCode", "wave", "managerStatus",
+          "managerStarted", "runtimeStatus", "runtimeBinding", "runtimeIssueCode",
+          "runtimeStoreDigest", "recoveryStatus"
+        ],
+        "properties": {
+          "taskId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+          "attemptId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+          "batchId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+          "batchDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+          "workspaceId": {
+            "oneOf": [
+              {"type": "null"},
+              {"type": "string", "pattern": "^ws-[0-9a-f]{64}$"}
+            ]
+          },
+          "sourceCommit": {
+            "oneOf": [
+              {"type": "null"},
+              {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"}
+            ]
+          },
+          "sourceTree": {
+            "oneOf": [
+              {"type": "null"},
+              {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"}
+            ]
+          },
+          "workspaceStatus": {"enum": ["not-applicable", "present", "missing", "invalid"]},
+          "workspaceIssueCode": {
+            "oneOf": [
+              {"type": "null"},
+              {"type": "string", "pattern": "^E_[A-Z0-9_]+$"}
+            ]
+          },
+          "wave": {"$ref": "urn:sdlc:execution-plan:1#/$defs/nonnegativeInteger"},
+          "managerStatus": {
+            "enum": ["waiting", "ready", "running", "blocked", "reported", "accepted", "failed", "cancelled"]
+          },
+          "managerStarted": {"type": "boolean"},
+          "runtimeStatus": {"enum": ["absent", "active", "unknown", "reported", "invalid"]},
+          "runtimeBinding": {"enum": ["absent", "matches", "mismatch", "unverifiable", "invalid"]},
+          "runtimeIssueCode": {
+            "oneOf": [
+              {"type": "null"},
+              {"type": "string", "pattern": "^E_[A-Z0-9_]+$"}
+            ]
+          },
+          "runtimeStoreDigest": {
+            "oneOf": [
+              {"type": "null"},
+              {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"}
+            ]
+          },
+          "recoveryStatus": {
+            "enum": [
+              "unstarted-no-runtime", "runtime-without-manager-start", "started-unknown",
+              "manager-reported", "manager-accepted", "manager-terminal",
+              "manager-blocked", "manager-attempt-mismatch", "runtime-mismatch", "runtime-invalid",
+              "workspace-missing", "workspace-invalid"
+            ]
+          }
+        }
+      }
+    },
+    "reportDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"}
+  }
+}

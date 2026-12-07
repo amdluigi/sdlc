@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sdlc:execution-cost-report:1",
+  "title": "Accepted-task cost report, version 1",
+  "description": "Read-only selected-execution report. Unknown or incomplete provider usage remains null; totals require complete, comparable call evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "binding", "recordDigest", "telemetry", "tasks", "reportDigest"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "kind": {"const": "sdlc-accepted-task-cost-report"},
+    "binding": {"$ref": "urn:sdlc:execution-plan:1#/$defs/binding"},
+    "recordDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "storeDigest"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "storeDigest": {"anyOf": [{"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"}, {"type": "null"}]}
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId", "title", "taskDefinitionDigest", "resultId", "acceptanceBasis",
+          "attemptIds", "observationIds", "expectedCallCount", "observedCallCount",
+          "observedModels", "pricingUnits", "costMinor", "currency", "rateVersion", "reasonCodes"
+        ],
+        "properties": {
+          "taskId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+          "title": {"$ref": "urn:sdlc:execution-plan:1#/$defs/text"},
+          "taskDefinitionDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+          "resultId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+          "acceptanceBasis": {"enum": ["independent-operator-validation", "worker-verification-with-operator-judgment"]},
+          "attemptIds": {
+            "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true,
+            "items": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"}
+          },
+          "observationIds": {
+            "type": "array", "maxItems": 256, "uniqueItems": true,
+            "items": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"}
+          },
+          "expectedCallCount": {"anyOf": [{"$ref": "urn:sdlc:execution-plan:1#/$defs/nonnegativeInteger"}, {"type": "null"}]},
+          "observedCallCount": {"$ref": "urn:sdlc:execution-plan:1#/$defs/nonnegativeInteger"},
+          "observedModels": {
+            "type": "array", "maxItems": 256, "uniqueItems": true,
+            "items": {"$ref": "urn:sdlc:model-inventory:1#/$defs/modelId"}
+          },
+          "pricingUnits": {"type": "array", "maxItems": 3, "uniqueItems": true, "items": {"enum": ["request", "input-token", "output-token"]}},
+          "costMinor": {"anyOf": [{"$ref": "urn:sdlc:execution-plan:1#/$defs/nonnegativeInteger"}, {"type": "null"}]},
+          "currency": {"anyOf": [{"type": "string", "pattern": "^[A-Z]{3}(?![\\s\\S])"}, {"type": "null"}]},
+          "rateVersion": {"anyOf": [{"$ref": "urn:sdlc:execution-plan:1#/$defs/shortText"}, {"type": "null"}]},
+          "reasonCodes": {
+            "type": "array", "maxItems": 9, "uniqueItems": true,
+            "items": {
+              "enum": [
+                "attempt-usage-missing", "call-count-conflict",
+                "call-count-mismatch", "call-count-unknown", "cost-unknown",
+                "duplicate-call-observation", "pricing-incomparable", "usage-not-observed"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "reportDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"}
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sdlc:execution-batch:2",
+  "title": "Explicit finite local execution batch, version 2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "batchId", "executionId", "planRevision", "tasks", "limits", "maxSpendMinor", "executionMode", "capabilityConstraints"],
+  "properties": {
+    "schemaVersion": {"const": 2},
+    "batchId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+    "executionId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+    "planRevision": {"$ref": "urn:sdlc:execution-plan:1#/$defs/positiveInteger"},
+    "executionMode": {"enum": ["sequential", "read-only-parallel"]},
+    "capabilityConstraints": {"$ref": "urn:sdlc:execution-capability-constraints:2"},
+    "tasks": {
+      "type": "array", "minItems": 1, "maxItems": 256,
+      "items": {"$ref": "urn:sdlc:execution-batch:1#/$defs/task"}
+    },
+    "limits": {"$ref": "urn:sdlc:execution-batch:1#/$defs/limits"},
+    "maxSpendMinor": {
+      "anyOf": [
+        {"type": "null"},
+        {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"executionMode": {"const": "read-only-parallel"}}},
+      "then": {
+        "properties": {
+          "tasks": {
+            "minItems": 2,
+            "items": {
+              "properties": {
+                "attempts": {
+                  "items": {
+                    "properties": {
+                      "brief": {
+                        "properties": {
+                          "allowedActions": {
+                            "type": "array", "minItems": 1, "uniqueItems": true,
+                            "items": {"enum": ["read", "search"]}
+                          },
+                          "ownership": {"maxItems": 0}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

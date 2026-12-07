@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sdlc:execution-event:7",
+  "title": "Manager-owned isolated-edit reservation and integration event, version 7",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "eventId", "binding", "sequence", "occurredAt", "recordedAt", "actor", "type", "taskId", "attemptId", "payload"],
+  "properties": {
+    "schemaVersion": {"const": 7},
+    "eventId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+    "binding": {"$ref": "urn:sdlc:execution-plan:1#/$defs/binding"},
+    "sequence": {"$ref": "urn:sdlc:execution-plan:1#/$defs/positiveInteger"},
+    "occurredAt": {"$ref": "urn:sdlc:execution-event:1#/properties/occurredAt"},
+    "recordedAt": {"$ref": "urn:sdlc:execution-event:1#/properties/recordedAt"},
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "id"],
+      "properties": {
+        "role": {"const": "manager"},
+        "id": {"const": "local-orchestrator"}
+      }
+    },
+    "type": {
+      "enum": ["ISOLATED_EDIT_ATTEMPT_RESERVED", "ISOLATED_EDIT_INTEGRATION_RECORDED"]
+    },
+    "taskId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+    "attemptId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+    "payload": {
+      "oneOf": [
+        {"$ref": "#/$defs/reservation"},
+        {"$ref": "#/$defs/integration"}
+      ]
+    }
+  },
+  "$defs": {
+    "workspaceId": {"type": "string", "pattern": "^ws-[0-9a-f]{64}$"},
+    "gitObjectId": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+    "reservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["batchId", "batchDigest", "briefDigest", "modelId", "limits", "wave", "workspaceId", "sourceCommit", "sourceTree", "ownershipDigest"],
+      "properties": {
+        "batchId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+        "batchDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+        "briefDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+        "modelId": {"$ref": "urn:sdlc:execution-batch:1#/$defs/modelId"},
+        "limits": {"$ref": "urn:sdlc:execution-batch:1#/$defs/attemptLimits"},
+        "wave": {"$ref": "urn:sdlc:execution-plan:1#/$defs/nonnegativeInteger"},
+        "workspaceId": {"$ref": "#/$defs/workspaceId"},
+        "sourceCommit": {"$ref": "#/$defs/gitObjectId"},
+        "sourceTree": {"$ref": "#/$defs/gitObjectId"},
+        "ownershipDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"}
+      }
+    },
+    "integration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["batchId", "batchDigest", "resultId", "workspaceId", "sourceCommit", "sourceTree", "resultTree", "integratedTree", "changedPathsDigest", "patchDigest"],
+      "properties": {
+        "batchId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+        "batchDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+        "resultId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+        "workspaceId": {"$ref": "#/$defs/workspaceId"},
+        "sourceCommit": {"$ref": "#/$defs/gitObjectId"},
+        "sourceTree": {"$ref": "#/$defs/gitObjectId"},
+        "resultTree": {"$ref": "#/$defs/gitObjectId"},
+        "integratedTree": {"$ref": "#/$defs/gitObjectId"},
+        "changedPathsDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+        "patchDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"type": {"const": "ISOLATED_EDIT_ATTEMPT_RESERVED"}}},
+      "then": {"properties": {"payload": {"$ref": "#/$defs/reservation"}}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "ISOLATED_EDIT_INTEGRATION_RECORDED"}}},
+      "then": {"properties": {"payload": {"$ref": "#/$defs/integration"}}}
+    }
+  ]
+}

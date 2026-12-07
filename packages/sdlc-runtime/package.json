@@ -1,0 +1,33 @@
+{
+  "name": "sdlc-runtime",
+  "displayName": "SDLC Bounded Worker",
+  "description": "Explicit, optional SDK-free bounded native LM worker with manager-owned tools.",
+  "version": "0.2.0",
+  "publisher": "sdlc",
+  "repository": {"type": "git", "url": "https://github.com/amdluigi/sdlc"},
+  "license": "MIT",
+  "engines": {"vscode": "^1.95.0", "node": ">=20"},
+  "main": "./extension.js",
+  "activationEvents": ["onCommand:sdlc.runtime.providers.discover.v1",
+    "onCommand:sdlc.runtime.providers.routingConstraints.v1",
+    "onCommand:sdlc.runtime.run", "onCommand:sdlc.runtime.runBatch",
+    "onCommand:sdlc.runtime.previewBatchCapabilities",
+    "onCommand:sdlc.runtime.runParallelBatches"],
+  "capabilities": {
+    "untrustedWorkspaces": {"supported": false},
+    "virtualWorkspaces": {"supported": false}
+  },
+  "contributes": {
+    "commands": [
+      {"command": "sdlc.runtime.providers.discover.v1", "title": "SDLC: Discover Provider Registry"},
+      {"command": "sdlc.runtime.run", "title": "SDLC: Run Bounded Worker"},
+      {"command": "sdlc.runtime.runBatch", "title": "SDLC: Run Approved Bounded Batch"},
+      {"command": "sdlc.runtime.previewBatchCapabilities", "title": "SDLC: Preview Batch Capability Declarations"},
+      {"command": "sdlc.runtime.runParallelBatches", "title": "SDLC: Run Two Isolated Batches"}
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check extension.js && node --check driver.js && node --check bridge.js && node --check provider_adapter.js && node --check ../sdlc-provider-contracts/registry.js"
+  }
+}

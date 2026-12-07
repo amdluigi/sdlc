@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sdlc:execution-source-binding:1",
+  "title": "Manager-derived isolated-edit source binding, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sourceCommit", "sourceTree", "workspaces"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "sourceCommit": {"$ref": "#/$defs/gitObjectId"},
+    "sourceTree": {"$ref": "#/$defs/gitObjectId"},
+    "workspaces": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 256,
+      "items": {"$ref": "#/$defs/workspace"}
+    }
+  },
+  "$defs": {
+    "gitObjectId": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+    "workspaceId": {"type": "string", "pattern": "^ws-[0-9a-f]{64}$"},
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["taskId", "attemptId", "workspaceId"],
+      "properties": {
+        "taskId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+        "attemptId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+        "workspaceId": {"$ref": "#/$defs/workspaceId"}
+      }
+    }
+  }
+}

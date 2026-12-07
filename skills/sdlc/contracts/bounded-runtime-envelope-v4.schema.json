@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sdlc:bounded-runtime-envelope:4",
+  "title": "Manager-bound isolated-edit bounded runtime envelope, version 4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "request", "model", "limits", "controlsDigest",
+    "guidanceDigests", "roleInstructions", "promptContext", "batch", "batchDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": 4},
+    "request": {"$ref": "urn:sdlc:native-request:3"},
+    "model": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "vendor", "family", "version"],
+      "properties": {
+        "id": {"$ref": "urn:sdlc:execution-batch:1#/$defs/modelId"},
+        "vendor": {"$ref": "urn:sdlc:execution-plan:1#/$defs/shortText"},
+        "family": {"$ref": "urn:sdlc:execution-plan:1#/$defs/shortText"},
+        "version": {"$ref": "urn:sdlc:execution-plan:1#/$defs/shortText"}
+      }
+    },
+    "limits": {"$ref": "urn:sdlc:execution-batch:1#/$defs/attemptLimits"},
+    "controlsDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+    "guidanceDigests": {
+      "type": "object", "maxProperties": 256,
+      "additionalProperties": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+      "propertyNames": {"$ref": "urn:sdlc:execution-plan:1#/$defs/path"}
+    },
+    "roleInstructions": {"type": "string", "minLength": 1, "maxLength": 65536},
+    "promptContext": {
+      "type": "object", "additionalProperties": false,
+      "required": ["role", "profileDigest", "contextRevision", "contextDigest", "shared", "specialist"],
+      "properties": {
+        "role": {"enum": ["architecture", "developer", "testing", "review"]},
+        "profileDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+        "contextRevision": {"$ref": "urn:sdlc:execution-plan:1#/$defs/nonnegativeInteger"},
+        "contextDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+        "shared": {
+          "anyOf": [
+            {"$ref": "urn:sdlc:execution-record:4#/$defs/contextEntry"},
+            {"type": "null"}
+          ]
+        },
+        "specialist": {
+          "anyOf": [
+            {"$ref": "urn:sdlc:execution-record:4#/$defs/contextEntry"},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "batch": {"$ref": "urn:sdlc:execution-batch:3"},
+    "batchDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"}
+  }
+}

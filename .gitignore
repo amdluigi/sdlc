@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.test-tmp/
+qualification/.work/
+qualification/raw/
+/packages/dist/
+/packages/node_modules/
+.worktrees/

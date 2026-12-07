@@ -1,0 +1,215 @@
+{
+  "name": "sdlc-dashboard",
+  "displayName": "SDLC Execution Dashboard",
+  "description": "Optional native execution dashboard that attaches automatically to SDLC skill sessions, with separate read-only exports and manager state.",
+  "version": "0.5.3",
+  "publisher": "sdlc",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amdluigi/sdlc"
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=20"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:sdlc.commandCenter.overview",
+    "onView:sdlc.commandCenter.requirements",
+    "onView:sdlc.commandCenter.agents",
+    "onView:sdlc.commandCenter.workflow",
+    "onView:sdlc.commandCenter.execution",
+    "onView:sdlc.commandCenter.timeline",
+    "onView:sdlc.commandCenter.history",
+    "onView:sdlc.commandCenter.monitoring",
+    "onCommand:sdlc.commandCenter.openBoard",
+    "onCommand:sdlc.commandCenter.planBoard.focus",
+    "onCommand:sdlc.commandCenter.refreshProviders",
+    "onCommand:sdlc.commandCenter.copyRoutingConstraints",
+    "onCommand:sdlc.commandCenter.refreshCostReport",
+    "onCommand:sdlc.commandCenter.refreshQualityReport",
+    "onCommand:sdlc.commandCenter.refreshBlockers",
+    "onCommand:sdlc.execution.openSnapshot",
+    "onCommand:sdlc.execution.refreshSnapshot",
+    "onCommand:sdlc.execution.openLive",
+    "onCommand:sdlc.execution.refreshLive",
+    "onCommand:sdlc.execution.startLiveUpdates",
+    "onCommand:sdlc.execution.stopLiveUpdates",
+    "onCommand:sdlc.execution.filterLiveTasks",
+    "onCommand:sdlc.execution.approvePlan",
+    "onCommand:sdlc.execution.approveControls",
+    "onCommand:sdlc.execution.acceptTask",
+    "onCommand:sdlc.execution.togglePause",
+    "onCommand:sdlc.execution.cancelTask"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "sdlcCommandCenter",
+          "title": "SDLC Command Center",
+          "icon": "media/command-center.svg"
+        }
+      ]
+    },
+    "views": {
+      "sdlcCommandCenter": [
+        {
+          "id": "sdlc.commandCenter.overview",
+          "name": "Overview"
+        },
+        {
+          "id": "sdlc.commandCenter.requirements",
+          "name": "Requirements",
+          "when": "sdlc.commandCenter.advanced && sdlc.commandCenter.managerSelected"
+        },
+        {
+          "id": "sdlc.commandCenter.agents",
+          "name": "Agents",
+          "when": "sdlc.commandCenter.advanced",
+          "collapsed": true
+        },
+        {
+          "id": "sdlc.commandCenter.workflow",
+          "name": "Workflow",
+          "when": "sdlc.commandCenter.advanced && sdlc.commandCenter.managerSelected"
+        },
+        {
+          "id": "sdlc.commandCenter.execution",
+          "name": "Execution",
+          "when": "sdlc.commandCenter.advanced && sdlc.commandCenter.managerSelected"
+        },
+        {
+          "id": "sdlc.commandCenter.timeline",
+          "name": "Timeline",
+          "when": "sdlc.commandCenter.advanced && sdlc.commandCenter.managerSelected"
+        },
+        {
+          "id": "sdlc.commandCenter.history",
+          "name": "History",
+          "when": "sdlc.commandCenter.advanced && sdlc.commandCenter.managerSelected"
+        },
+        {
+          "id": "sdlc.commandCenter.monitoring",
+          "name": "Monitoring",
+          "when": "sdlc.commandCenter.advanced && sdlc.commandCenter.managerSelected"
+        }
+      ],
+      "explorer": [
+        {
+          "id": "sdlc.execution.snapshot",
+          "name": "SDLC Execution Snapshot",
+          "when": "sdlc.execution.snapshotOpened"
+        },
+        {
+          "id": "sdlc.execution.manager",
+          "name": "SDLC Execution Manager",
+          "when": "sdlc.execution.managerOpened"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "sdlc.commandCenter.openBoard",
+        "title": "SDLC: Open Repository Board",
+        "icon": "$(project)"
+      },
+      {
+        "command": "sdlc.commandCenter.planBoard.focus",
+        "title": "SDLC: Focus Repository Board"
+      },
+      {
+        "command": "sdlc.commandCenter.refreshProviders",
+        "title": "SDLC: Refresh Provider Registry"
+      },
+      {
+        "command": "sdlc.commandCenter.copyRoutingConstraints",
+        "title": "SDLC: Copy Model Routing Constraints"
+      },
+      {
+        "command": "sdlc.commandCenter.refreshCostReport",
+        "title": "SDLC: Refresh Accepted-Task Cost Report"
+      },
+      {
+        "command": "sdlc.commandCenter.refreshQualityReport",
+        "title": "SDLC: Refresh Accepted-Task Quality Evidence"
+      },
+      {
+        "command": "sdlc.commandCenter.refreshBlockers",
+        "title": "SDLC: Refresh Workflow Blockers"
+      },
+      {
+        "command": "sdlc.execution.openSnapshot",
+        "title": "SDLC: Open Execution Snapshot"
+      },
+      {
+        "command": "sdlc.execution.refreshSnapshot",
+        "title": "SDLC: Refresh Execution Snapshot"
+      },
+      {
+        "command": "sdlc.execution.openLive",
+        "title": "SDLC: Open Live Execution Manager"
+      },
+      {
+        "command": "sdlc.execution.refreshLive",
+        "title": "SDLC: Refresh Live Execution Manager"
+      },
+      {
+        "command": "sdlc.execution.startLiveUpdates",
+        "title": "SDLC: Start Live Manager Updates"
+      },
+      {
+        "command": "sdlc.execution.stopLiveUpdates",
+        "title": "SDLC: Stop Live Manager Updates"
+      },
+      {
+        "command": "sdlc.execution.filterLiveTasks",
+        "title": "SDLC: Filter Live Manager Tasks"
+      },
+      {
+        "command": "sdlc.execution.approvePlan",
+        "title": "SDLC: Approve Current Execution Plan"
+      },
+      {
+        "command": "sdlc.execution.approveControls",
+        "title": "SDLC: Approve Current Execution Controls"
+      },
+      {
+        "command": "sdlc.execution.acceptTask",
+        "title": "SDLC: Record Independent Task Acceptance"
+      },
+      {
+        "command": "sdlc.execution.togglePause",
+        "title": "SDLC: Pause or Resume Execution"
+      },
+      {
+        "command": "sdlc.execution.cancelTask",
+        "title": "SDLC: Record Cancellation Intent"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "sdlc.commandCenter.openBoard",
+          "when": "view == sdlc.commandCenter.overview",
+          "group": "navigation@1"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "qualify": "node --test test/*.test.js",
+    "check": "node --check extension.js && node --check snapshot.js && node --check provider.js && node --check manager_provider.js && node --check command_center.js && node --check session_attach.js && node --check activity_plan.js && node --check plan_board.js && node --check repository_history.js && node --check task_details.js && node --check manager.js && node --check ../sdlc-provider-contracts/registry.js"
+  }
+}

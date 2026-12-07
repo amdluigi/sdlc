@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sdlc:execution-capability-constraints:2",
+  "title": "Registry-backed model capability snapshot, version 2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "registryDigest", "models", "tasks"],
+  "properties": {
+    "schemaVersion": {"const": 2},
+    "kind": {"const": "sdlc-model-capability-constraints"},
+    "registryDigest": {"$ref": "urn:sdlc:execution-plan:1#/$defs/digest"},
+    "models": {
+      "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "providerId", "vendor", "capabilities"],
+        "properties": {
+          "id": {"$ref": "urn:sdlc:execution-batch:1#/$defs/modelId"},
+          "providerId": {"$ref": "urn:sdlc:execution-plan:1#/$defs/shortText"},
+          "vendor": {"$ref": "urn:sdlc:execution-plan:1#/$defs/shortText"},
+          "capabilities": {
+            "type": "array", "uniqueItems": true,
+            "items": {"enum": ["chat", "streaming", "structured-output", "tool-use", "cancellation", "usage-reporting"]}
+          }
+        }
+      }
+    },
+    "tasks": {
+      "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "requiredCapabilities"],
+        "properties": {
+          "id": {"$ref": "urn:sdlc:execution-plan:1#/$defs/id"},
+          "requiredCapabilities": {
+            "type": "array", "uniqueItems": true,
+            "items": {"enum": ["chat", "streaming", "structured-output", "tool-use", "cancellation", "usage-reporting"]}
+          }
+        }
+      }
+    }
+  }
+}
