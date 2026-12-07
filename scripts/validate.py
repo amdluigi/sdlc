@@ -1004,6 +1004,38 @@ def validate_skill() -> None:
             fail(f"README command documentation missing: {command}")
 
 
+def validate_native_plugins(root: Path, plugin: dict) -> None:
+    for name in bundle_version.NATIVE_PLUGINS:
+        native = load_json_strict_path(root / name)
+        if (
+            not isinstance(native, dict)
+            or native.get("name") != plugin["name"]
+            or native.get("version") != plugin["version"]
+        ):
+            fail(f"{name} identity and version must match the Claude plugin")
+        if name.startswith(".antigravity-plugin/"):
+            if "skills" in native:
+                fail("Antigravity must discover the default root skills/ directory")
+        elif native.get("skills") != "./skills/":
+            fail(f"{name} must discover the shared ./skills/ directory")
+
+    catalog = load_json_strict_path(root / ".agents" / "plugins" / "marketplace.json")
+    entries = catalog.get("plugins") if isinstance(catalog, dict) else None
+    if not isinstance(entries, list) or len(entries) != 1:
+        fail("Agent plugin marketplace must expose exactly one SDLC plugin")
+    entry = entries[0]
+    if (
+        not isinstance(entry, dict)
+        or entry.get("name") != plugin["name"]
+        or entry.get("source") != {"source": "local", "path": "./"}
+        or entry.get("policy") != {
+            "installation": "AVAILABLE", "authentication": "ON_INSTALL"
+        }
+        or entry.get("category") != "Developer Tools"
+    ):
+        fail("Agent plugin marketplace must offer SDLC from the repository root")
+
+
 def validate_manifests() -> None:
     plugin = load_json_strict_path(ROOT / ".claude-plugin" / "plugin.json")
     marketplace = load_json_strict_path(
@@ -1038,6 +1070,7 @@ def validate_manifests() -> None:
         or marketplace_version != version_match.group(1)
     ):
         fail("Plugin manifest versions must match the SDLC skill version")
+    validate_native_plugins(ROOT, plugin)
 
     qualification_manifest = qualify.load_json_strict(
         ROOT / "qualification" / "manifest.json"

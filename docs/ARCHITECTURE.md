@@ -57,6 +57,24 @@ rather than replace, operational readiness and debugging.
 
 ## Repository Components
 
+### Native plugin discovery
+
+Host packaging is metadata around one shared root `skills/` directory.
+The Codex catalog at `.agents/plugins/marketplace.json` points to the
+repository root through a local `./` source. The `.codex-plugin` and
+`.cursor-plugin` manifests explicitly reference `./skills/`; the
+`.antigravity-plugin` manifest relies on default root discovery. These paths
+also expose standalone skills such as `sdlc-evaluator`, without adding them
+to the control plane's required suite. The existing `.claude-plugin`
+manifest retains its explicit suite and command lists and remains available
+to Claude-compatible hosts, including Copilot.
+
+There are no copied skill trees, host startup hooks, MCP servers, credentials,
+or new runtime components. Plugin installation and activation remain host
+decisions. Bundle versioning synchronizes every host manifest; repository
+validation rejects identity, version, skill-root and catalog-source drift.
+Structural packaging checks do not grant live-host qualification.
+
 ### Repository board editor
 
 The optional dashboard opens its repository board as a single VS Code

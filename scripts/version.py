@@ -15,6 +15,11 @@ import qualify
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ".claude-plugin/plugin.json"
+NATIVE_PLUGINS = (
+    ".antigravity-plugin/plugin.json",
+    ".codex-plugin/plugin.json",
+    ".cursor-plugin/plugin.json",
+)
 MARKETPLACE = ".claude-plugin/marketplace.json"
 SKILL = "skills/sdlc/SKILL.md"
 MANIFEST = "qualification/manifest.json"
@@ -68,11 +73,17 @@ def check_history(root: Path, base: str, head: str) -> int:
 
 
 def bump(root: Path, part: str) -> str:
-    paths = {name: root / name for name in (PLUGIN, MARKETPLACE, SKILL, MANIFEST)}
+    paths = {
+        name: root / name
+        for name in (PLUGIN, MARKETPLACE, SKILL, MANIFEST, *NATIVE_PLUGINS)
+    }
     original = {name: path.read_bytes() for name, path in paths.items()}
     plugin = qualify.load_json_strict(paths[PLUGIN])
     marketplace = qualify.load_json_strict(paths[MARKETPLACE])
     manifest = qualify.load_json_strict(paths[MANIFEST])
+    native_plugins = {
+        name: qualify.load_json_strict(paths[name]) for name in NATIVE_PLUGINS
+    }
     skill = original[SKILL].decode("utf-8")
     match = SKILL_VERSION.search(skill)
     if not match:
@@ -80,7 +91,9 @@ def bump(root: Path, part: str) -> str:
     version = plugin["version"]
     major, minor, patch = parse_version(version)
     if (marketplace["plugins"][0]["version"] != version or match.group(1) != version
-            or manifest["release"] != version or manifest["skill"]["version"] != version):
+            or manifest["release"] != version or manifest["skill"]["version"] != version
+            or any(not isinstance(metadata, dict) or metadata.get("version") != version
+                   for metadata in native_plugins.values())):
         raise ValueError("Bundle version metadata disagrees; repair it before bumping")
     next_version = f"{major}.{minor + 1}.0" if part == "minor" else f"{major}.{minor}.{patch + 1}"
     plugin["version"] = next_version
@@ -91,6 +104,9 @@ def bump(root: Path, part: str) -> str:
         MARKETPLACE: (json.dumps(marketplace, indent=2) + "\n").encode("utf-8"),
         SKILL: SKILL_VERSION.sub(f'  version: "{next_version}"', skill).encode("utf-8"),
     }
+    for name, metadata in native_plugins.items():
+        metadata["version"] = next_version
+        contents[name] = (json.dumps(metadata, indent=2) + "\n").encode("utf-8")
     complete = False
     try:
         for name, content in contents.items():
