@@ -26,8 +26,11 @@ python -B scripts\version.py bump
 The default is a patch bump. Use `bump --part minor` for a backward-compatible
 capability. Major changes require a separate compatibility decision and
 coordinated metadata/consumer changes; the helper does not automate those.
-The helper synchronizes the plugin, marketplace, core skill and qualification
-manifest, and refreshes the bundle hashes. It does not stage, commit, tag,
+The helper synchronizes all host plugin manifests, the Claude marketplace,
+core skill and qualification manifest, and refreshes the bundle hashes.
+Native discovery metadata must keep pointing to the shared root `skills/`
+directory; do not maintain host-specific skill copies.
+The helper does not stage, commit, tag,
 publish, modify Git hooks, update installed copies or grant release readiness.
 Review and stage all generated metadata with the change. After committing,
 verify the resulting commit:

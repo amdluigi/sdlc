@@ -32,8 +32,9 @@ that discipline without the gates the control plane enforces.
 
 ## Start here
 
-The bundle version is synchronized across the plugin, marketplace, core skill
-and qualification manifest. Every new content-changing commit advances it;
+The bundle version is synchronized across all host plugin manifests, the
+Claude marketplace, core skill and qualification manifest. Every new
+content-changing commit advances it;
 see the [version policy](CONTRIBUTING.md#version-every-content-commit).
 Merging a new version does not update previously installed copies.
 
@@ -927,6 +928,56 @@ npx skills use amdluigi/sdlc --skill sdlc --agent claude-code
 The plugin installs the full suite in one step: the `sdlc` control plane and
 every `sdlc-*` implementation.
 
+### Native discovery for other agents
+
+The host manifests resolve components from this repository's root. They
+reuse the existing [skills directory](skills), not host-specific copies.
+
+| Host | Discovery metadata | Installation path |
+|---|---|---|
+| Codex | [Catalog](.agents/plugins/marketplace.json) and [plugin manifest](.codex-plugin/plugin.json) | Add this repository as a marketplace, then select SDLC |
+| Cursor | [Plugin manifest](.cursor-plugin/plugin.json) | Import this repository through the host's supported plugin flow |
+| Antigravity | [Plugin manifest](.antigravity-plugin/plugin.json) | Install directly from this repository |
+| Copilot CLI / VS Code Copilot | Existing [Claude-compatible plugin manifest](.claude-plugin/plugin.json) | Use the host's Claude-compatible plugin flow or the repository installer |
+
+For Codex, register the repository catalog:
+
+```text
+codex plugin marketplace add amdluigi/sdlc
+```
+
+In the plugin directory, select marketplace `amdluigi` and install
+`amdluigi-sdlc`. For a local checkout, register its root directory instead.
+The catalog uses a local `./` source resolved against the marketplace root,
+not against the nested `.agents/plugins` directory.
+
+For Antigravity:
+
+```text
+agy plugin install https://github.com/amdluigi/sdlc
+```
+
+Codex and Cursor explicitly discover `./skills/`; Antigravity discovers that
+directory by convention. These directory-based paths expose the complete
+suite and the separate `sdlc-evaluator`, which remains explicitly invoked
+only. Claude's explicit skill list continues to install just the suite.
+The added manifests introduce no hooks, MCP servers, automatic installation,
+or telemetry. Native discovery still requires the developer to install or
+enable the plugin in the host; it is not an official marketplace listing.
+
+These are packaging paths, not live-host qualification claims. See the
+[host qualification policy](qualification/HOST-QUALIFICATION.md) before
+describing a particular host/version as qualified. Antigravity's installed
+1.1.10 validator only checks root `plugin.json` and cannot validate the
+documented `.antigravity-plugin` layout; its manifest is schema-checked,
+but native loading on that version is unverified. Use the Skills CLI or
+manual installation if your host does not recognize its native manifest.
+Schema and discovery
+references: [Codex](https://developers.openai.com/plugins/build/plugins),
+[Cursor](https://cursor.com/docs/reference/plugins),
+[Antigravity](https://antigravity.google/docs/build-plugins), and
+[Copilot](https://docs.github.com/en/copilot/reference/plugin-and-marketplace-reference).
+
 ### Manual installation
 
 Copy [`skills/sdlc`](skills/sdlc) and the 22 bundled implementation
@@ -963,7 +1014,9 @@ Common project-local locations are:
 | VS Code Copilot | Repository installer profile `copilot-vscode` |
 | Claude Code | Plugin, Skills CLI, or installer profile `claude-code` |
 | Agent Skills-compatible host | Generic installer profile |
-| Codex and other compatible hosts | Skills CLI or manual copy |
+| Codex | Native plugin catalog, Skills CLI or manual copy |
+| Cursor / Antigravity | Native plugin manifest, Skills CLI or manual copy |
+| Other compatible hosts | Skills CLI or manual copy |
 
 The first three profiles are defined in the qualification manifest. A
 defined profile or successful structural check is not a live-host

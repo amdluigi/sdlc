@@ -1,0 +1,17 @@
+{
+  "name": "amdluigi-sdlc",
+  "version": "1.2.14",
+  "description": "A modular SDLC bundle that reuses verified lifecycle evidence and fills only missing work for scoped, tested, reviewed changes.",
+  "author": {
+    "name": "amdluigi",
+    "url": "https://github.com/amdluigi"
+  },
+  "homepage": "https://github.com/amdluigi/sdlc",
+  "repository": "https://github.com/amdluigi/sdlc",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "SDLC",
+    "shortDescription": "Scoped, tested, reviewed software delivery"
+  }
+}

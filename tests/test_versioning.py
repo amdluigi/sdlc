@@ -48,6 +48,20 @@ class VersioningTests(unittest.TestCase):
             env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
         )
 
+    def copy_bundle(self):
+        for name in [".claude-plugin", "skills", "qualification"]:
+            shutil.copytree(ROOT / name, self.root / name, dirs_exist_ok=True)
+        version = json.loads(
+            (self.root / ".claude-plugin" / "plugin.json").read_text()
+        )["version"]
+        for name in [".antigravity-plugin", ".codex-plugin", ".cursor-plugin"]:
+            path = self.root / name / "plugin.json"
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(
+                json.dumps({"name": "amdluigi-sdlc", "version": version}),
+                encoding="utf-8",
+            )
+
     def test_checks_every_commit_not_only_final_version(self):
         (self.root / "change.txt").write_text("first\n", encoding="utf-8")
         self.commit("forgot version")
@@ -99,8 +113,7 @@ class VersioningTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
 
     def test_bump_synchronizes_metadata_and_refreshes_inventory(self):
-        for name in [".claude-plugin", "skills", "qualification"]:
-            shutil.copytree(ROOT / name, self.root / name, dirs_exist_ok=True)
+        self.copy_bundle()
         before = json.loads((self.root / "qualification" / "manifest.json").read_text())
         result = self.tool("bump", "--part", "patch")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -116,19 +129,38 @@ class VersioningTests(unittest.TestCase):
                       (self.root / "skills" / "sdlc" / "SKILL.md").read_text())
         marketplace = json.loads((self.root / ".claude-plugin" / "marketplace.json").read_text())
         self.assertEqual(marketplace["plugins"][0]["version"], expected)
+        for name in [".antigravity-plugin", ".codex-plugin", ".cursor-plugin"]:
+            native = json.loads((self.root / name / "plugin.json").read_text())
+            self.assertEqual(native["version"], expected, name)
 
     def test_bump_restores_metadata_when_inventory_validation_fails(self):
-        for name in [".claude-plugin", "skills", "qualification"]:
-            shutil.copytree(ROOT / name, self.root / name, dirs_exist_ok=True)
+        self.copy_bundle()
         paths = [self.root / name for name in [
             ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
             "skills/sdlc/SKILL.md", "qualification/manifest.json",
+            ".antigravity-plugin/plugin.json", ".codex-plugin/plugin.json",
+            ".cursor-plugin/plugin.json",
         ]]
         before = [path.read_bytes() for path in paths]
         (self.root / "skills" / "sdlc" / "unexpected.txt").write_text("extra", encoding="utf-8")
         result = self.tool("bump")
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(before, [path.read_bytes() for path in paths])
+
+    def test_bump_rejects_native_version_drift_without_writing(self):
+        self.copy_bundle()
+        path = self.root / ".codex-plugin" / "plugin.json"
+        path.write_text(json.dumps({"version": "0.0.0"}), encoding="utf-8")
+        paths = [
+            self.root / ".claude-plugin" / "plugin.json",
+            self.root / "skills" / "sdlc" / "SKILL.md",
+            path,
+        ]
+        before = [item.read_bytes() for item in paths]
+        result = self.tool("bump")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("metadata disagrees", result.stderr)
+        self.assertEqual(before, [item.read_bytes() for item in paths])
 
 
 if __name__ == "__main__":

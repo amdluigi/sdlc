@@ -49,6 +49,12 @@ scripts/
 .claude-plugin/
   plugin.json               Claude Code plugin manifest - lists every skill folder
   marketplace.json          makes this repo its own single-plugin marketplace
+.agents/plugins/
+  marketplace.json          Codex catalog pointing to the repository root
+.antigravity-plugin/
+  plugin.json               discovers the root skills/ directory by convention
+.codex-plugin/ / .cursor-plugin/
+  plugin.json               points to the shared root skills/ directory
 ```
 
 ## Naming conventions
@@ -95,6 +101,9 @@ scripts/
 6. The `skills` array in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)
    must list `./skills/sdlc` first and then every `./skills/sdlc-*`
    implementation, so installing the plugin installs the whole suite.
+   Other host manifests discover the existing root `skills/` directory,
+   including standalone skills. Do not copy skills into host directories.
+   Keep every host manifest version synchronized through `scripts/version.py`.
 7. No em-dashes in prose (`SKILL.md`, `README.md`, `AGENTS.md`, references).
    Use a comma, colon, period, parentheses, or a conjunction instead -
    whichever the sentence actually wants.

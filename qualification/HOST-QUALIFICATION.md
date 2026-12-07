@@ -54,3 +54,28 @@ Single runs demonstrate only those observations, not host qualification,
 universal compliance, or measured improvement.
 The [sanitized trial observations](fixtures/requirements-discovery/observations.json)
 record baseline and candidate results, prior failures, and evaluation limits.
+
+## Native packaging evidence
+
+The Codex catalog and Codex, Cursor, and Antigravity manifests are packaging
+adapters for the existing root `skills/` directory, not additional qualified
+host profiles. They do not change the manifest's release gate or installed
+provider boundary.
+
+`tests/test_native_plugins.py` verifies root-source resolution and complete
+skill discovery, including the standalone evaluator, and rejects identity,
+version, skill-path and catalog-source drift. Versioning tests cover
+synchronized updates, rollback after inventory failure and refusal of stale
+native metadata. These deterministic checks do not execute those hosts.
+
+Copilot CLI 1.0.115 was checked with an isolated configuration and
+`--plugin-dir` against the existing Claude-compatible manifest. Its skill
+listing exposed exactly the 23 suite skills and all three existing commands.
+This is discovery evidence, not behavioral qualification.
+
+The Antigravity manifest matches the published JSON schema. The available
+`agy` 1.1.10 validator requires a root `plugin.json` and rejects the documented
+`.antigravity-plugin/plugin.json` layout before inspecting it. Native loading
+on that version remains unverified. Codex and Cursor live discovery and all
+new-host behavioral scenarios remain unverified. Do not infer qualification,
+official marketplace publication, or automatic activation from these files.
