@@ -183,5 +183,5 @@ activity snapshot or manager authority.
 
 - Status: Approved
 - Approver: Maintainer
-- Evidence: Explicit approval in the Command Center sidebar side chat on 2026-12-06: "approved, lets do it", referring to this version 1 proposal.
+- Evidence: The maintainer approved this version 1 proposal in an earlier Command Center sidebar conversation on 2026-12-06. That conversation is not part of this public repository.
 - Approved version: 1

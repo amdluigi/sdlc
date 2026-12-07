@@ -2,19 +2,21 @@
 
 Generated file. Do not edit by hand.
 
-Each row states which plugin serves a capability and where that plugin
-came from. A capability is an interface and its plugin is the
-implementation bound to it. Implementations the bundle ships are named
-after the capability they serve, so `sdlc-testing` is the bundled
-implementation of `testing`.
+Each row shows the configured implementation for a capability. A
+replacement shortlist lists candidates, not a selected provider. This
+profile does not check installation or eligibility; use the provider
+survey for those results. Bundled implementations are named after
+their capabilities, for example `sdlc-testing`.
 
 A phase heading shows its entry gate: the earliest lifecycle gate at
 which any of its capabilities participates. It is not a per-phase
 identifier, so one gate can open two phases and a gate that opens no
-phase does not appear. A phase without an entry gate lies outside the
-per-change state machine and carries no blocking authority.
+phase does not appear. A phase without an entry gate has no phase-level
+gate, but applicable module prerequisites still apply.
 
-To change a plugin, edit the project configuration, then regenerate:
+Without `--config`, the profile shows defaults. Pass an explicit project
+configuration with `--config` to show its decisions. To regenerate this
+repository's default profile:
 
 ```
 python skills/sdlc/scripts/delivery_profile.py render \

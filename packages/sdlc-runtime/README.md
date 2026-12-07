@@ -260,8 +260,9 @@ the same manager's approval, attempt, pause/cancel and unknown-work barriers.
 The selected model ID must be permitted. See
 [controls compatibility and retention](https://github.com/amdluigi/sdlc/blob/main/docs/EXECUTION-CONTROLS.md).
 Automatic policy adoption, open-ended autonomous scheduling, and remote-stop
-recovery are not implemented or advertised. The separately consented finite
-batch command is not an autonomous policy.
+recovery are not implemented or advertised. Version-4 controls separately
+support an explicitly selected autonomous mode for finite approved batches;
+the batch command itself does not select or adopt that policy.
 
 The model uses a strict one-object text JSON protocol rather than access to
 VS Code's general agent tools. Only the extension maps permitted messages

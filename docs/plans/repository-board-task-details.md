@@ -15,7 +15,8 @@ to one uniquely matching Markdown task-table row in the trusted repository.
 Unassociated tasks state that no source is available. No chat inference,
 manager acceptance, remote navigation, or task mutation is introduced.
 
-The maintainer approved version 1 of the PRD in this conversation. This is
+The maintainer approved version 1 of the PRD in an earlier conversation that
+is not part of this public repository. This is
 the separate task-detail outcome, layered over the sidebar for a combined local
 preview only. No merge, commit, or public release is authorized by that preview.
 

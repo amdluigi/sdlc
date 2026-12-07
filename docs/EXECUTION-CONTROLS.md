@@ -3,9 +3,11 @@
 This M3 slice adds local safety controls and pure model resolution around the
 existing manual/native manager. Its additive version-3 mode enables only the
 separately consented finite batch controller described in
-[finite local batch orchestration](EXECUTION-ORCHESTRATION.md). It does not
-complete live host qualification, enable telemetry, claim autonomous policy
-adoption or enforce spend. Absence of controls preserves existing behavior.
+[finite local batch orchestration](EXECUTION-ORCHESTRATION.md). A separately
+selected version-4 autonomous mode also supports bounded, approved batches.
+Neither mode completes live host qualification, enables telemetry,
+automatically adopts a policy, or enforces spend. Absence of controls
+preserves existing behavior.
 
 ## Locked interfaces and invariants
 
@@ -34,8 +36,14 @@ choices must already be permitted. It does not enable open-ended autonomous
 dispatch, worker-selected models, automatic acceptance, manager approval or
 money limits.
 
-There is no automatic conversion. Only an explicit version-2 configure
-operation selects the new mode. The new record retains
+The separately selected version-4 policy requires `mode: "autonomous"` and
+the same finite batch bounds. It can advance eligible independent work within
+an explicitly approved batch, while preserving manager approval, independent
+acceptance, and pause, cancellation, and unknown-work barriers. It does not
+enable open-ended scheduling or automatic policy adoption.
+
+There is no automatic conversion. An explicit version-2 configure operation
+selects supervised mode. The new record retains
 the entire previous manual record under `retainedManual`, including its
 existing approvals, and inherits pause, cancellation and safety latches.
 Retained approvals are historical, never approval of the new controls.
@@ -46,8 +54,8 @@ refused even after disabling: reverting code does not erase attempt history,
 stop unknown work or authorize restoration of old approvals. Keep the current
 reader available for inspection/disable/reconciliation. No destructive
 migration or automatic rollback is supplied.
-Version-3 configuration retains the preceding complete version-1 or
-version-2 controls record. Reconfiguring version 3 invalidates all batch
+Version-3 and version-4 configuration retain the preceding controls record.
+Reconfiguring either invalidates all batch
 approvals, increments the generation, and retains that original historical
 snapshot; it never stores raw batch briefs in controls state. Version-1 and
 version-2 manager history remains inspectable in the existing execution
@@ -207,4 +215,5 @@ to pretend a native worker stopped. No production data migration is needed.
 Automated evidence must cover absent/disabled behavior, dry run, approvals,
 cross-revision retry/escalation, pause/cancel bypasses, corrupt/failed writes,
 model identity/pricing and real CLI operation. Telemetry, live routing,
-autonomous policies and host cancellation remain separate unfinished gates.
+live qualification of autonomous policies and host cancellation remain
+separate unfinished gates.

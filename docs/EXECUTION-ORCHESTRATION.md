@@ -2,14 +2,18 @@
 
 The optional [two-isolated-project command](PARALLEL-BATCHES.md) can run two
 independently consented batches concurrently in distinct, nonoverlapping
-project roots. Each batch below remains serial and keeps its existing manager
-and acceptance boundaries. No same-project parallel dispatch is enabled.
+project roots, each using its serial controller. Separately, an explicitly
+approved version-2 read-only batch can dispatch manager-reserved waves of at
+most two tasks in one project. Both retain the existing manager and
+independent acceptance boundaries.
 
-The explicit batch command schedules a finite, serial set of already approved
-tasks through the existing native manager and fixed runtime bridge. It is
-additive to **SDLC: Run Bounded Worker**. Batch preparation and preview do not
-dispatch work. The native command displays the exact batch digest and bounds,
-then requires a separate explicit confirmation before dispatch.
+The explicit batch command schedules a finite set of already approved tasks
+through the existing native manager and fixed runtime bridge. Version-1 and
+sequential version-2 batches run serially; read-only parallel execution is
+opt-in. It is additive to **SDLC: Run Bounded Worker**. Batch preparation and
+preview do not dispatch work. The native command displays the exact batch
+digest and bounds, then requires a separate explicit confirmation before
+dispatch.
 
 For an optional local capability-constrained preview, prepare a UTF-8 JSON
 object with exactly `batch` and `capabilities` fields, containing a batch
@@ -181,9 +185,9 @@ and independent review. This does not claim minimal history or token savings.
 See the
 [history acceptance decision](plans/token-efficiency-foundation.md#history-acceptance-decision).
 
-The unexplained Windows cancellation, heartbeat and cleanup failures remain
-tracked in [amdluigi/sdlc#42](https://github.com/amdluigi/sdlc/issues/42).
-Passing tests do not establish their cause or a fix.
+Previously observed Windows cancellation, heartbeat and cleanup failures
+remain unexplained. Their earlier issue is not present in this repository's
+current public history. Passing tests do not establish their cause or a fix.
 
 The local bounded-runtime record stores aggregate measurements only. Component
 and total model-facing input bytes are UTF-8 byte lengths of transmitted prompt
@@ -261,11 +265,14 @@ controls.
 
 ## Dispatch, retry, and restart
 
-Tasks dispatch serially. A task may dispatch only when every prerequisite is
-independently accepted in the existing manager record. A worker completion or
-reported receipt is not acceptance. If a parent is reported, blocked, failed,
-waiting for review or otherwise not accepted, the scheduler stops and waits.
-It never invokes acceptance or manager approval on a worker's behalf.
+Sequential batches dispatch tasks serially. An approved version-2 read-only
+batch may instead dispatch a complete manager-reserved wave of at most two
+independent tasks, with a final singleton running serially. A task may
+dispatch only when every prerequisite is independently accepted in the
+existing manager record. A worker completion or reported receipt is not
+acceptance. If a parent is reported, blocked, failed, waiting for review or
+otherwise not accepted, the scheduler stops and waits. It never invokes
+acceptance or manager approval on a worker's behalf.
 
 An attempt may be retried only after the manager has persisted a complete,
 digest-bound failed receipt for that exact attempt and the approved finite
@@ -316,9 +323,10 @@ checked again after consent and before each attempt; changed, missing or
 ambiguous identities stop local progress without substitution. An approval
 already recorded is not revoked by a later failed check. These point-in-time
 checks do not bind provider identity into the approval or prove effective
-routing, and availability can change after the check. Attempts run serially
-through the existing manager and runtime driver. Cancellation remains
-local-only; any unconfirmed attempt blocks further dispatch.
+routing, and availability can change after the check. Attempts use the
+existing manager and runtime driver, serially by default or in approved
+version-2 read-only waves. Cancellation remains local-only; any unconfirmed
+attempt blocks further dispatch.
 The post-consent check can be cancelled locally before approval. For the
 two-project command, initial dispatchable attempts are also checked together
 against one fresh inventory before either starts. Later failures can still

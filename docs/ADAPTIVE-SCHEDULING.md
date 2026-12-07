@@ -8,10 +8,11 @@ state, approval, ownership, dispatch control, and independent acceptance.
 
 The execution plan already expresses task dependencies, assignments,
 ownership, estimates, and parallel groups. The manager checks prerequisites
-and ownership. The finite batch controller dispatches approved work serially.
-The separate two-project command can run two independent serial controllers
-in non-overlapping project roots. These mechanisms are not a general
-same-project adaptive scheduler.
+and ownership. The finite batch controller is serial by default; an approved
+version-2 read-only batch can dispatch manager-reserved waves of at most two
+tasks. The separate two-project command can run two independent serial
+controllers in non-overlapping project roots. These mechanisms are not a
+general same-project adaptive scheduler.
 
 The scheduler proposed here must extend the existing execution path. It must
 not add another manager, event store, approval mechanism, or acceptance
@@ -19,10 +20,10 @@ authority.
 
 ## M3 implementation boundary
 
-The batch preview now returns a deterministic `schedulingProposal`. It is
-read-only and advisory: it does not reserve ownership, approve work, or change
-the current serial dispatch path. The VS Code consent preview labels it as a
-proposal and states that batch execution remains serial.
+The batch preview returns a deterministic `schedulingProposal`. It is
+read-only and advisory: it does not reserve ownership, approve work, or
+dispatch. A separate, explicitly approved version-2 read-only batch can
+dispatch manager-reserved waves; a preview alone never authorizes them.
 
 Tasks in a declared parallel group are proposed in waves of at most two only
 when every non-accepted group member is in the batch, every prerequisite is
@@ -88,8 +89,8 @@ model identity, or permission to dispatch. The constraints digest is not part
 of batch approval and these declarations are not enforced during dispatch.
 The existing version-1 preview and exact batch approval are unchanged.
 
-This milestone does not qualify actual same-project concurrency, isolated
-edits, provider suitability, or cost-based routing. A proposal marked
+The proposal itself does not qualify actual same-project concurrency,
+isolated edits, provider suitability, or cost-based routing. A proposal marked
 `parallel` is not evidence that concurrent work ran.
 
 ## Scheduling inputs

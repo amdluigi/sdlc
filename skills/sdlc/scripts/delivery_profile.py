@@ -1,11 +1,10 @@
-"""Render the resolved SDLC delivery profile.
+"""Render configured SDLC delivery-profile decisions.
 
-The profile states which plugin serves each capability, grouped by phase of
-software development, so a developer can read one map to understand the
-configured process and review one diff when it changes.
+The profile groups configured providers by phase of software development.
+It does not verify provider availability or resolve shortlists.
 
-Phase is a grouping and presentation layer. Plugin resolution happens per
-capability; a phase never binds a plugin.
+Phase is a grouping and presentation layer. Provider decisions are per
+capability; a phase never binds a provider.
 """
 
 from __future__ import annotations
@@ -14,6 +13,8 @@ import argparse
 import json
 import sys
 from pathlib import Path
+
+from config_contract import ConfigError, load_json_strict, normalize_config, phase_index
 
 
 SCHEMA_VERSION = 1
@@ -24,19 +25,21 @@ HEADER = (
     "\n"
     "Generated file. Do not edit by hand.\n"
     "\n"
-    "Each row states which plugin serves a capability and where that plugin\n"
-    "came from. A capability is an interface and its plugin is the\n"
-    "implementation bound to it. Implementations the bundle ships are named\n"
-    "after the capability they serve, so `sdlc-testing` is the bundled\n"
-    "implementation of `testing`.\n"
+    "Each row shows the configured implementation for a capability. A\n"
+    "replacement shortlist lists candidates, not a selected provider. This\n"
+    "profile does not check installation or eligibility; use the provider\n"
+    "survey for those results. Bundled implementations are named after\n"
+    "their capabilities, for example `sdlc-testing`.\n"
     "\n"
     "A phase heading shows its entry gate: the earliest lifecycle gate at\n"
     "which any of its capabilities participates. It is not a per-phase\n"
     "identifier, so one gate can open two phases and a gate that opens no\n"
-    "phase does not appear. A phase without an entry gate lies outside the\n"
-    "per-change state machine and carries no blocking authority.\n"
+    "phase does not appear. A phase without an entry gate has no phase-level\n"
+    "gate, but applicable module prerequisites still apply.\n"
     "\n"
-    "To change a plugin, edit the project configuration, then regenerate:\n"
+    "Without `--config`, the profile shows defaults. Pass an explicit project\n"
+    "configuration with `--config` to show its decisions. To regenerate this\n"
+    "repository's default profile:\n"
     "\n"
     "```\n"
     "python skills/sdlc/scripts/delivery_profile.py render \\\n"
@@ -72,9 +75,15 @@ def _resolve(state, capability):
 
 
 def build_profile(registry, config):
-    """Resolve registry and configuration into delivery profile data."""
+    """Project registry placement and configured decisions into profile data."""
     categories = registry["categories"]
     phases = registry["deliveryPhases"]
+    if config is not None:
+        config = normalize_config(
+            config,
+            {entry["name"] for entry in registry["modules"]},
+            phase_index(registry),
+        )
 
     grouped = {name: [] for name in phases}
     for entry in registry["modules"]:
@@ -150,8 +159,11 @@ def main(argv=None):
     parser.add_argument("--output", default=None)
     args = parser.parse_args(argv)
 
-    config = _load(args.config) if args.config else None
-    text = render_markdown(build_profile(_load(args.registry), config))
+    try:
+        config = load_json_strict(args.config) if args.config else None
+        text = render_markdown(build_profile(_load(args.registry), config))
+    except ConfigError as error:
+        parser.error(str(error))
 
     if args.output:
         Path(args.output).write_text(text, encoding="utf-8", newline="\n")

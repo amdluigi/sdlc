@@ -80,10 +80,10 @@ scripts/
 2. Nothing in the bundle should assume a specific machine, username, or
    one particular project. Anything project-specific belongs in an
    `assets/*.template.md` that the installing project fills in.
-3. Keep the control plane `SKILL.md` under ~500 lines; move lifecycle detail
-   into `skills/sdlc-*/SKILL.md` and heavy detail into module-owned
-   references. Configuration logic remains in the orchestrator because
-   modules can be disabled.
+3. Keep the control plane `SKILL.md` focused; move lifecycle detail into
+   `skills/sdlc-*/SKILL.md` and heavy detail into module-owned references.
+   Configuration logic remains in the orchestrator because modules can be
+   disabled.
 4. Bump a changed implementation skill's `metadata.version` for meaningful
    behavior changes. Before every content-changing commit, run
    `python -B scripts/version.py bump` (or `bump --part minor` for a
@@ -105,7 +105,8 @@ scripts/
    evaluations.
 9. Do not add `Co-authored-by` trailers to commits in this repository.
 10. Keep the extension metadata, candidate, evaluation, and schema-4
-    configuration contracts backward compatible within the 2.x release line.
+    configuration contracts backward compatible within the current major
+    release line.
     A schema change requires an explicit migration path, strict validation,
     compatibility tests, and updated user documentation.
 11. Extension bundles contain exactly `extension.json`, `MODULE.md`, and
@@ -135,18 +136,19 @@ scripts/
 
 ## Testing a change
 
-There's no build step. To verify a change works as an end user would
-experience it:
+The portable skill bundle has no build step; optional host packages have
+their own build and test instructions. To verify a change works as an end
+user would experience it:
 
 1. Run `python scripts/validate.py`.
-2. Install the skill into a throwaway test project (see README.md's
-   "Installing" section - either `npx skills add`, `scripts/install.ps1`/
-   `.sh`, or a manual copy).
-4. Open that test project in an actual agent (VS Code Copilot Chat Agent
+2. Install the suite into a throwaway test project (see README.md's
+   "Install SDLC" section).
+3. Open that test project in an actual agent (VS Code Copilot Chat Agent
    mode, Claude Code, etc.) - not this repo.
-5. Confirm only `sdlc` is discovered (`/skills` in VS Code), every registered
-   module and config template exist in the installed folder, and the
-   orchestrator honors default, disabled, invalid, and lazy-loading cases.
+4. Confirm the control plane and all 22 bundled implementation skills are
+   discoverable, the registry and config template exist, and the orchestrator
+   honors default, disabled, invalid, and lazy-loading cases. A Skills CLI
+   wildcard install also selects the separate `sdlc-evaluator`.
 5. For an adaptive release, run
    `python -m unittest tests.test_adaptive_extensions -v` with no skips, then
    compare exact hashes for every source and throwaway-installed skill file.

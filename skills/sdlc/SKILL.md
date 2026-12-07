@@ -5,7 +5,7 @@ license: MIT
 metadata:
   category: process
   architecture: modular
-  version: "1.2.10"
+  version: "1.2.11"
   sdlc-requires: "project-memory,project-standards,change-contract,prd,debugging,incident-response,release-launch,planning,accessibility-browser,performance-concurrency,observability,api-compatibility,data-migration,dependency-supply-chain,tdd,implementation,testing,security-auth,operational-readiness,review,pr-handoff,continuous-improvement"
 ---
 
@@ -205,20 +205,20 @@ behavior is identical either way.
 | Operation | Run it when | It will not |
 |---|---|---|
 | `init` | the project has no configuration and the work is not trivial | overwrite a configuration that exists |
-| `check` | SDLC work begins, or a capability seems absent | touch the network or change a file |
+| `check` | SDLC work begins, or a capability seems absent | contact the network or create a missing configuration |
 | `download` | `check` reported a bundled gap and the developer agreed | install anything without `--run` |
 
-Run `check` at the start of a session. It applies the configuration
-narrowing for you, so it costs two file reads and stays correct for a
-project that runs half the lifecycle. When it reports a gap, do not fail and
-do not silently skip the capability:
+Run `check` at the start of a session. It applies configuration narrowing and
+inspects the selected provider roots when supplied. Loading an existing
+configuration may normalize it to the current schema. When it reports a gap,
+do not fail and do not silently skip the capability:
 
 1. report the capability as missing and name the delivery phase it served;
 2. if the gap is `bundled`, show the command `download` prints, which
    installs every missing bundled implementation in one step;
 3. ask the developer whether to run it, and run it only on an explicit yes;
-4. if they decline, continue without that phase and state which gate is no
-   longer enforced.
+4. if they decline, continue without that capability and state the affected
+   gate when one exists, or the missing prerequisite when it does not.
 
 When the gap is `external`, there is no command to offer. Configuration
 names a provider this skill cannot locate, because it does not know where a
@@ -292,9 +292,9 @@ Every module is enabled by default, but enabled does not mean loaded.
 The six domain modules (`accessibility-browser`, `performance-concurrency`,
 `observability`, `api-compatibility`, `data-migration`, and
 `dependency-supply-chain`) are conditional specialist capabilities. Evaluate
-their positive registry triggers from accepted scope and changed surfaces,
-not repository technology alone. Each remains independently triggerable and
-satisfiable.
+their positive core capability triggers from accepted scope and changed
+surfaces, not repository technology alone. Each remains independently
+triggerable and satisfiable.
 
 ## Delivery profile
 
@@ -306,33 +306,34 @@ per module; a phase never binds a provider and never carries authority of
 its own.
 
 A phase gate is the entry gate: the earliest gate at which any of its
-categories participates. A phase with no gate lies outside the per-change
-state machine and cannot block progression.
+categories participates. A phase with no entry gate has no phase-level gate,
+but applicable module prerequisites, including PRD approval, still apply.
 
-`scripts/delivery_profile.py` resolves the registry against project
-configuration and renders one map showing which provider serves each
-capability:
+`scripts/delivery_profile.py` renders registry placement and configured
+provider decisions. From the project root, set `SDLC_SKILL_DIR` to the
+installed control-plane directory and, when project configuration exists,
+run:
 
 ```
-python skills/sdlc/scripts/delivery_profile.py render \
-  --registry skills/sdlc/modules/registry.json \
-  --output docs/DELIVERY-PROFILE.md
+python "$SDLC_SKILL_DIR/scripts/delivery_profile.py" show \
+  --registry "$SDLC_SKILL_DIR/modules/registry.json" \
+  --config .sdlc/config.json
 ```
 
-Pass `--config .sdlc/config.json` to see the resolved profile for a
-configured project. The generated file is committed so a configuration
-change that redirects a capability appears as a reviewable diff. Validation
-fails when it is stale.
-
-The profile reports resolution, not evidence. A provider named there has
-still produced nothing until its exit evidence exists.
+Omit `--config` to show defaults. The repository's committed generated
+profile shows defaults, not each project's current decisions. A shortlist
+remains a list of candidates, not a selected provider. Use the provider
+survey to inspect installation and eligibility; the profile does not prove
+either, nor does it provide capability evidence.
 
 ## Replacement providers
 
 A replacement entry in project configuration changes only the instruction
-provider for one core module. The core registry still controls its category, order, trigger, exit
-signal, evidence clauses, freshness, and readiness. Never treat provider
-selection, loading, output, or self-certification as evidence.
+provider for one core module. The registry controls placement and replacement
+eligibility; the bundled capability declaration supplies the core trigger,
+exit signal, and evidence clauses. The orchestrator assesses freshness and
+readiness. Never treat provider selection, loading, output, or
+self-certification as evidence.
 
 `change-contract`, `review`, `operational-readiness`, and `pr-handoff` may
 never be replaced. Each renders the judgment that permits a change to
@@ -409,8 +410,9 @@ installed alternatives declare the same capability, and which declarations
 were skipped. It also reports where the capability is invoked: its category,
 its delivery phase, and that phase's entry gate. Placement lets a developer
 judge whether an installed skill covers the same ground, because a category
-is the unit a competing skill tends to cover. The report is read-only and
-adopts nothing, so discovery stays explicit. Its shape is
+is the unit a competing skill tends to cover. The survey adopts nothing, but
+loading an existing configuration may normalize it to the current schema.
+Its shape is
 [contracts/provider-survey.schema.json](contracts/provider-survey.schema.json).
 
 Placement is always read from the registry and never from a declaration. A
@@ -662,7 +664,8 @@ reported honestly and cannot block otherwise satisfied lifecycle work.
 1. Resolve the enabled/disabled state from project configuration.
 2. Run `resolve` to obtain explicitly configured extension coverage entries
    and validated metadata.
-3. Evaluate registry and extension triggers without opening module files.
+3. Evaluate core capability and extension triggers without opening module
+   instruction files.
 4. For each core module and resolved extension, build an ephemeral coverage
    ledger using one status:
    `satisfied`, `partial`, `missing`, `stale/unverified`,
@@ -672,12 +675,13 @@ reported honestly and cannot block otherwise satisfied lifecycle work.
    CI results tied to the current revision, and review artifacts regardless of
    whether a human, an external skill, or another workflow created them.
 6. Accept evidence only when it is inspectable, scope-aligned, specific enough
-   to satisfy the registry contract, and current for the task or implementation
-   revision. Unsupported completion claims are leads, not evidence.
+   to satisfy the core capability contract, and current for the task or
+   implementation revision. Unsupported completion claims are leads, not
+   evidence.
 7. Accept an artifact produced by another skill or workflow on the same
    terms, including one produced by a provider this configuration did not
    select. Producing an artifact never grants authority: it satisfies a
-   capability only when it meets the registry contract for that capability
+   capability only when it meets the core contract for that capability
    and does not contradict evidence already accepted for another enabled
    module. Contradiction means a provable inconsistency, such as an
    artifact asserting a scope the approved change contract excludes, a
@@ -689,9 +693,9 @@ reported honestly and cannot block otherwise satisfied lifecycle work.
    `configured-disabled`, or
    `not-applicable` entries. Do not repeat their work.
 9. For `partial`, `missing`, or `stale/unverified` entries, read the
-   instructions and perform only the unresolved work. Read a bundled
-   its instruction document at its registry path; its integrity is bound at the bundle
-   level by `qualification/manifest.json`, verified with
+   instructions and perform only the unresolved work. Read the bundled
+   instruction document from its implementation directory; its integrity is
+   bound at the bundle level by `qualification/manifest.json`, verified with
    `qualify.py verify-manifest`, not per module at load time. Load a
    replacement provider through `resolve_providers.py load-module` and an
    extension through `manage_extensions.py load-module`, both of which are

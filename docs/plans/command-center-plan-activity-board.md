@@ -79,6 +79,11 @@ architecture, not development `.sdlc/` memory.
 
 ## Sidebar navigation correction
 
+Historical direction: the later
+[session-plan sidebar specification](../prds/session-plan-sidebar.md)
+supersedes the instruction below to show all eight sections by default.
+Manager-dependent sections now require an explicit selection.
+
 The developer clarified that moving the board must not leave the Command
 Center sidebar looking like a board-only extension or require remembering a
 Command Palette action. This corrects discoverability under FR-7 and FR-8;

@@ -1,6 +1,11 @@
 # MASTER IMPLEMENTATION PROMPT
 # SDLC Command Center: Adaptive Multi-Agent Orchestration Platform
 
+This is a historical source prompt, not the current approved requirements or
+execution plan. Its milestone and provider instructions are superseded by the
+[approved orchestration PRD](vscode-agent-orchestration.md) and
+[implementation plan](../plans/vscode-agent-orchestration.md).
+
 ## 1. YOUR ROLE
 
 Act as a Principal Software Architect, Staff Software Engineer, AI Agent Systems Engineer and Technical Product Manager.

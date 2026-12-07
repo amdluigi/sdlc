@@ -143,15 +143,21 @@ or production boundaries.
 
 ## Verification status
 
-After coverage merged as amdluigi/sdlc#53, its main branch was integrated
-with a normal merge into the draft Command Center branch. Only bundle
-version/inventory conflicts required resolution; regenerate them as 1.2.10.
-The already-qualified coverage code is unchanged. Fresh integration checks
-pass: 142 dashboard tests, 50 coverage/qualification/public-release tests,
+The entries below record earlier work and are not in chronological order.
+They describe the evidence and host state at the time, not qualification of
+the current bundle or a current installation.
+
+After coverage merged in the earlier repository history, its main branch was
+integrated with a normal merge into the draft Command Center branch. The
+historical pull requests are not present in the current public repository.
+Only bundle version/inventory conflicts required resolution and regeneration
+for 1.2.10. The coverage code was unchanged in that integration. Integration
+checks at the time passed: 142 dashboard tests, 50
+coverage/qualification/public-release tests,
 syntax, two staging tests, repository and manifest validation, and the
-rebuilt dashboard 0.5.3 VSIX. This does not complete actual-host acceptance;
-amdluigi/sdlc#52 remains draft. No history rewrite or final-preview installation
-was performed.
+rebuilt dashboard 0.5.3 VSIX. This did not complete actual-host acceptance;
+the then-current pull request remained draft. No final-preview installation
+was performed at that point.
 
 The 2026-12-06 follow-up approved finishing explanatory guidance and the PR
 workflow. Advanced tools now names session tracking and manager selection
@@ -187,28 +193,28 @@ selection changes, cancellation, failure and detach; it never starts work.
 The extension seam regression failed against the previous visibility rule
 before this correction. Existing board and task-source behavior is preserved.
 
-Final refinement evidence: dashboard 0.5.2 passes all 140 dashboard tests,
+Earlier refinement evidence: dashboard 0.5.2 passed all 140 dashboard tests,
 syntax checks, both package staging tests, repository validation, PRD/plan
 validation and bundle 1.2.8 manifest verification. The 0.5.2 VSIX was installed
 in the maintainer's existing VS Code Insiders. Its changed JavaScript files
 match tested source exactly; the installed manifest matches except for
 VS Code's added installation metadata. No dependency or schema changed.
 
-Readiness remains blocked on actual-host keyboard, focus, lifecycle and both
-contracted sidebar-size checks. The installation needs a window reload before
-manual testing. Automated seams do not establish visual fit. Restore the
-previous 0.5.1 preview if this usability refinement regresses navigation; no
-tracked repository or manager data is migrated. No public merge or release
-has been performed.
+At that checkpoint, readiness remained blocked on actual-host keyboard,
+focus, lifecycle and both contracted sidebar-size checks, and the installation
+needed a window reload before manual testing. Automated seams do not establish
+visual fit. The then-proposed rollback was to restore the previous 0.5.1
+preview if the refinement regressed navigation; no tracked repository or
+manager data was migrated. No public merge or release had been performed at
+that point.
 
-Automated verification passed: 138 dashboard tests, dashboard syntax checks,
+Earlier automated verification passed: 138 dashboard tests, dashboard syntax checks,
 the host-test syntax check, repository validation, PRD and plan structural
 validation, package staging tests, and qualification-manifest verification.
 The changed `test/host.js` assertions were syntax-checked but not executed in
 an isolated VS Code host.
 
-AC-5 and AC-7 remain unverified. No actual-host keyboard or pointer
-qualification, viewport measurement, or clipping check was performed for this
-change. Do not treat the automated suite or prior 0.4.1 host evidence as a
-substitute; the implementation is not yet fully PR-ready under the approved
-acceptance criteria.
+At that checkpoint AC-5 and AC-7 remained unverified. No actual-host keyboard
+or pointer qualification, viewport measurement, or clipping check had been
+performed for this change. Do not treat the automated suite or prior 0.4.1
+host evidence as a substitute for current acceptance evidence.

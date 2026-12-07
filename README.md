@@ -27,7 +27,7 @@ that discipline without the gates the control plane enforces.
 | Record separately consented, explicitly supplied execution observations | [Execution telemetry](docs/EXECUTION-TELEMETRY.md) |
 | Assess selected Node line-coverage evidence | [Code-coverage evidence](skills/sdlc-testing/references/code-coverage.md) |
 | Analyze selected execution history and review inactive estimate proposals | [Execution insights](docs/EXECUTION-INSIGHTS.md) |
-| View an explicitly exported snapshot in an optional native VS Code tree | [Snapshot dashboard](packages/sdlc-dashboard/README.md) |
+| Inspect session progress and optional manager data in VS Code | [Command Center and dashboard](packages/sdlc-dashboard/README.md) |
 | Contribute to the skill or prepare a release | [Maintain and release SDLC](#maintain-and-release-sdlc) |
 
 ## Start here
@@ -43,11 +43,13 @@ Install SDLC in the project where your agent works:
 npx skills add amdluigi/sdlc --skill '*'
 ```
 
-This installs the `sdlc` control plane and the implementations it binds. The
-control plane does not contain them, so installing `--skill sdlc` on its own
-gives you an orchestrator with nothing to orchestrate. See
+This selects the `sdlc` control plane, its 22 bundled implementations, and
+the separate `sdlc-evaluator` skill. The evaluator is not part of the bundle
+and is only used when explicitly invoked after completed work. The control
+plane does not contain its implementations, so installing `--skill sdlc` on
+its own leaves those capabilities missing. See
 [Install SDLC](#install-sdlc) for the plugin and for installing a single
-implementation on its own.
+implementation on its own, and for a repository-installer alternative.
 
 Then make a normal request, for example:
 
@@ -117,21 +119,28 @@ seven delivery phases. The grouping is declared in the
 
 A phase gate is the entry gate, meaning the earliest evidence gate at which
 the phase participates. `inception` and `operate` declare no gate, because
-they sit outside the per-change state machine and therefore carry no
-blocking authority over a single change.
+they sit outside the per-change state machine. They have no phase-level
+entry gate; applicable module prerequisites, such as PRD approval, still
+apply.
 
 Phase is a grouping and presentation layer. Module resolution happens per
 capability, so a phase never binds a provider on its own.
 
 [docs/DELIVERY-PROFILE.md](docs/DELIVERY-PROFILE.md) is generated from the
-registry and shows which provider currently serves each capability.
-Regenerate it after changing configuration:
+registry with default configuration; it is not a live view of a project's
+providers. To inspect an existing project configuration, set
+`SDLC_SKILL_DIR` to the installed `sdlc` directory and run from the project
+root:
 
 ```bash
-python skills/sdlc/scripts/delivery_profile.py render \
-  --registry skills/sdlc/modules/registry.json \
-  --output docs/DELIVERY-PROFILE.md
+python "$SDLC_SKILL_DIR/scripts/delivery_profile.py" show \
+  --registry "$SDLC_SKILL_DIR/modules/registry.json" \
+  --config .sdlc/config.json
 ```
+
+The profile shows configured decisions, not installed-provider availability
+or eligibility. Use the [provider survey](#replace-a-bundled-module-with-an-external-skill)
+to inspect those. Passing no `--config` shows defaults.
 
 ## What SDLC provides
 
@@ -167,10 +176,13 @@ to a delivery phase, so you can see which part of the lifecycle it serves:
 top to bottom as the lifecycle.
 
 A module is an interface. The skill serving it is an implementation, shipped
-as `sdlc-<capability>` beside the control plane. The orchestrator uses the
-[module registry](skills/sdlc/modules/registry.json) to evaluate triggers,
-evidence contracts, and existing evidence before loading only the unresolved
-guidance. The domain modules remain trigger-lazy, so a backend-only change
+as `sdlc-<capability>` beside the control plane. The
+[module registry](skills/sdlc/modules/registry.json) owns placement and
+replacement eligibility; each bundled implementation's
+`sdlc-capability.json` declares its trigger, exit signal, and evidence. The
+orchestrator assesses those core contracts and existing evidence before
+loading only the unresolved guidance. The domain modules remain trigger-lazy,
+so a backend-only change
 does not automatically load browser guidance and an unchanged locked
 dependency does not automatically trigger supply-chain work.
 
@@ -241,8 +253,9 @@ On the first non-trivial task, SDLC creates `.sdlc/config.json` from the
 bundled
 [configuration template](skills/sdlc/assets/sdlc-config.template.json) when
 it is missing. You can also create it yourself at any time with
-[`/sdlc-init`](#operating-commands). Either way it is never overwritten once
-it exists, because it records decisions you made. With the default
+[`/sdlc-init`](#operating-commands). Initialization never overwrites an
+existing configuration. Some commands normalize an existing configuration
+when loading it, including migration to the current schema. With the default
 configuration:
 
 - all core modules are enabled but are loaded only when their triggers apply;
@@ -262,8 +275,8 @@ needs to, and you can run them directly.
 | Command | Does | Never |
 |---|---|---|
 | `/sdlc-init` | creates `.sdlc/config.json` from the template | overwrites an existing configuration |
-| `/sdlc-check` | reports every capability under its delivery phase as `ok`, `MISSING`, or `disabled` | touches the network or changes a file |
-| `/sdlc-download` | installs the bundled implementations a check found missing | installs anything you have not accepted |
+| `/sdlc-check` | reports every capability under its delivery phase as `ok`, `MISSING`, `disabled`, or `choose`; may normalize existing configuration | contacts the network or creates a missing configuration |
+| `/sdlc-download` | proposes or installs missing bundled implementations; may normalize existing configuration | installs anything you have not accepted |
 
 A check reads as the lifecycle:
 
@@ -279,19 +292,33 @@ to complete this installation:
   npx skills add amdluigi/sdlc --skill sdlc-testing
 ```
 
-Slash commands exist in the Claude Code plugin. Everywhere else the same
-three operations run as a script, with identical behavior:
+Slash commands exist in the Claude Code plugin. Other hosts can run the
+installed helper directly. From the project being configured, set the paths
+to the directory containing the installed `sdlc` skill and its sibling
+skills, and set the version to the installed `sdlc` frontmatter version.
+For example, for a project-local generic Agent Skills installation:
 
 ```bash
-python scripts/manage_install.py init --project-root .
-python scripts/manage_install.py check --project-root . \
-  --registry modules/registry.json --sdlc-version 1.0.0 \
-  --provider-root <skills directory> --host-profile filesystem
-python scripts/manage_install.py download --project-root . ... [--run]
+SDLC_SKILLS_ROOT="$PWD/.agents/skills"
+SDLC_SKILL_DIR="$SDLC_SKILLS_ROOT/sdlc"
+SDLC_VERSION="<installed-sdlc-version>"
+
+python "$SDLC_SKILL_DIR/scripts/manage_install.py" init --project-root .
+python "$SDLC_SKILL_DIR/scripts/manage_install.py" check --project-root . \
+  --registry "$SDLC_SKILL_DIR/modules/registry.json" --sdlc-version "$SDLC_VERSION" \
+  --provider-root "$SDLC_SKILLS_ROOT" --host-profile filesystem
+python "$SDLC_SKILL_DIR/scripts/manage_install.py" download --project-root . \
+  --registry "$SDLC_SKILL_DIR/modules/registry.json" --sdlc-version "$SDLC_VERSION" \
+  --provider-root "$SDLC_SKILLS_ROOT" --host-profile filesystem
 ```
 
-`check` exits 0 when the installation is whole and 1 when something enabled
-has no implementation, so it also works as a CI guard.
+For other hosts or global installs, change `SDLC_SKILLS_ROOT` to the actual
+skills root. Replace the version placeholder before running the commands.
+`download` only prints a proposal unless you explicitly add `--run`.
+
+`check` exits 0 when no enabled capability is missing and 1 when one is
+missing. A zero exit code can still accompany an outstanding provider choice
+or skipped provider, so review the report as well.
 
 ## Configure or extend SDLC
 
@@ -425,7 +452,9 @@ external skill. Installing other workflow skills changes nothing on its own:
 they are not candidates to serve a module unless they declare themselves, so
 no configuration, prompting, or conflict arises from their presence.
 
-Replacing a module takes three steps.
+Replacing a module takes three steps. In these examples, set `SDLC_SKILL_DIR`
+to the installed control-plane directory and `SDLC_SKILLS_ROOT` to a
+directory containing installed skills.
 
 **Step 1. The skill declares what it serves.** Its author ships
 `sdlc-capability.json` beside its skill document. A bundled implementation has
@@ -433,12 +462,16 @@ exactly this shape, because it is an ordinary skill too, so the shortest route
 is to copy one:
 
 ```bash
-cp -r skills/sdlc-testing ./acme-testing
+cp -r "$SDLC_SKILLS_ROOT/sdlc-testing" ./acme-testing
 ```
 
-You now have a working skill: a `SKILL.md` with Agent Skill frontmatter and a
-declaration beside it. Change `name` in the frontmatter, then change `id` to
-match, set `mode` to `replace`, and add `evaluations`:
+This is a starting point, not yet a valid replacement. Change `name` in the
+frontmatter and `id` in the declaration to the new skill ID, set `mode` to
+`replace`, and add `evaluations`. The frontmatter's `sdlc-provider-schema`,
+`sdlc-compatible`, and `sdlc-modules` metadata must match the declaration.
+Write the declared evaluation file and supply evidence of parity with the
+core capability. Install the resulting skill under `SDLC_SKILLS_ROOT` before
+surveying it:
 
 ```json
 {
@@ -490,15 +523,17 @@ implementations the bundle ships. The declaration cannot name a phase: the
 registry decides where a module is gated, so a provider cannot move itself
 somewhere the lifecycle checks less.
 
-**Step 2. Ask SDLC what it can see.** This command reads only; it changes
-nothing and never adopts a skill:
+**Step 2. Ask SDLC what it can see.** The survey never adopts a skill, but
+loading an existing project configuration may normalize it to the current
+schema. Set `SDLC_VERSION` to the installed control-plane skill's
+`metadata.version` before running:
 
 ```bash
-python skills/sdlc/scripts/resolve_providers.py survey \
+python "$SDLC_SKILL_DIR/scripts/resolve_providers.py" survey \
   --project-root . \
-  --registry skills/sdlc/modules/registry.json \
-  --sdlc-version 1.0.0 \
-  --provider-root ~/.agent-skills
+  --registry "$SDLC_SKILL_DIR/modules/registry.json" \
+  --sdlc-version "$SDLC_VERSION" \
+  --provider-root "$SDLC_SKILLS_ROOT"
 ```
 
 SDLC prints a `capabilities` list with one entry per module. The entry for
@@ -610,9 +645,11 @@ at resolution time fails closed with `provider-choice-required` instead,
 naming the tied candidates, so the agent running SDLC can ask you and record
 the answer exactly as it would for `survey`.
 
-A replacement changes only the instructions for that module. The SDLC
-registry still owns its trigger, evidence contract, freshness, and readiness
-decision. Providers resolve by exact declared identity and bind to an
+A replacement changes only the instructions for that module. The first-party
+core declaration retains the trigger and evidence contract, while the
+registry retains placement and replacement eligibility. The orchestrator
+retains freshness and readiness decisions. Providers resolve by exact
+declared identity and bind to an
 immutable instruction snapshot; ambiguous, unavailable, or incompatible
 providers block rather than silently falling back to different instructions.
 
@@ -772,13 +809,17 @@ python $runs list --project-root .
 Run records exist to feed [`sdlc-evaluator`](skills/sdlc-evaluator), a
 separate, standalone skill that audits completed runs for control-plane
 routing failures and specialized-skill execution failures, and proposes
-targeted diffs to the affected skills. It is not part of the `sdlc` bundle
-and is not installed by `--skill '*'`; install it on its own when you want
-post-execution audits:
+targeted diffs to the affected skills. It is not part of the qualified
+`sdlc` bundle or repository-installer suite, but Skills CLI's `--skill '*'`
+also selects it. If needed, install it separately:
 
 ```bash
 npx skills add amdluigi/sdlc --skill sdlc-evaluator
 ```
+
+The evaluator uses scripts from the sibling `sdlc` skill, so install the
+control plane alongside it. Installing the evaluator alone does not install
+that dependency.
 
 ### Artifact commands
 
@@ -811,7 +852,7 @@ repository installers do that for you. With the Skills CLI, ask for it.
 ### Skills CLI
 
 ```bash
-# Install the whole suite. This is the one you want.
+# Install the whole suite and the separate evaluator.
 npx skills add amdluigi/sdlc --skill '*'
 
 # Install a single implementation, standalone and without the control plane.
@@ -823,13 +864,23 @@ npx skills add amdluigi/sdlc --skill '*' -g -a claude-code -a codex
 # Inspect the repository without installing.
 npx skills add amdluigi/sdlc --list
 
-# Update an existing installation.
-npx skills update amdluigi/sdlc
+# Update Skills CLI-tracked skills from this repository.
+npx skills update --source amdluigi/sdlc
 ```
 
-Installing `--skill sdlc` on its own gives you a control plane with no
-implementations. It runs, reports every capability as missing, and offers the
-command that restores them, but it cannot deliver any phase until you accept.
+Use `-g` with `skills update` for global Skills CLI installations. The
+repository installers produce copies or links independently of the Skills CLI
+lock; rerun the same repository installer to update those installations.
+
+On one Windows environment, Skills CLI 1.10.1 failed to clone this repository
+with a `core.fsmonitor` safety error. If a remote Skills CLI install fails,
+clone with Git and use the [repository installers](#repository-installers)
+instead. Local Skills CLI discovery succeeded in that environment; this is
+not a claim about every host or CLI version.
+
+Installing `--skill sdlc` on its own gives you a control plane without its
+bundled implementations. With the default configuration, the check reports
+those capabilities as missing and offers a command to install them.
 
 ### How SDLC checks its own dependencies
 
@@ -837,7 +888,7 @@ SDLC checks at the start of a session rather than trusting the install, by
 running the same [`/sdlc-check`](#operating-commands) you can run yourself.
 The check is driven by your configuration, not by the registry:
 
-- a capability you disabled requires nothing, and is never reported;
+- a capability you disabled requires nothing and is reported as disabled;
 - a capability you replaced with an external provider requires that provider,
   not the bundled skill;
 - everything else requires its bundled `sdlc-*` implementation.
@@ -846,12 +897,13 @@ With no configuration the defaults apply and the whole suite is expected. A
 missing configuration file is not treated as an uninitialized install, so the
 common healthy case never triggers a download.
 
-The check costs two file reads and at most one directory check per capability.
-It never contacts the network. When it finds a gap in a bundled implementation
-it prints one `npx skills add` line, shows it to you, and runs it only if you
-say yes. When the gap is an external provider named in your configuration,
-there is no command to offer: SDLC reports the provider by name, because it
-cannot know where a third party publishes.
+The check reads project configuration, core declarations, and any supplied
+provider roots; it never contacts the network. When it finds a gap in a
+bundled implementation, the report includes an `npx skills add` proposal.
+SDLC may run `download --run` after you accept it. When the gap is an external
+provider named in your configuration, there is no command to offer: SDLC
+reports the provider by name, because it cannot know where a third party
+publishes.
 
 To generate a one-off prompt or launch an agent:
 
@@ -871,10 +923,12 @@ every `sdlc-*` implementation.
 
 ### Manual installation
 
-Copy [`skills/sdlc`](skills/sdlc) and every `skills/sdlc-*` directory into
+Copy [`skills/sdlc`](skills/sdlc) and the 22 bundled implementation
+directories listed in [the plugin manifest](.claude-plugin/plugin.json) into
 the same skills root, not only `SKILL.md`. The control plane needs its
 registry, contracts, scripts, and templates beside its entry point, and it
-finds implementations through the host by name.
+finds implementations through the host by name. `sdlc-evaluator` is separate
+and is not required by the control plane.
 
 You may install a single implementation on its own. It will run as an
 ordinary skill, without the control plane's phase ordering, gates, or
@@ -898,25 +952,28 @@ Common project-local locations are:
 
 ### Support levels
 
-| Host or profile | Support level | Installation path |
-|---|---|---|
-| VS Code Copilot | Qualified | Repository installer profile `copilot-vscode` |
-| Claude Code | Qualified | Plugin, Skills CLI, or installer profile `claude-code` |
-| Agent Skills-compatible host | Qualified | Generic installer profile |
-| Codex | Experimental | Skills CLI or manual copy |
-| Other hosts | Compatible by convention | Skills CLI or manual copy when the host supports Agent Skills |
+| Host or profile | Repository installation path |
+|---|---|
+| VS Code Copilot | Repository installer profile `copilot-vscode` |
+| Claude Code | Plugin, Skills CLI, or installer profile `claude-code` |
+| Agent Skills-compatible host | Generic installer profile |
+| Codex and other compatible hosts | Skills CLI or manual copy |
 
-“Qualified” describes repository-owned installation evidence, not every agent
-that can read Markdown. See the
-[host qualification policy](qualification/HOST-QUALIFICATION.md) for the
-meaning of each support level.
+The first three profiles are defined in the qualification manifest. A
+defined profile or successful structural check is not a live-host
+qualification claim. Qualification requires the current release gate to
+pass with its required deterministic and live evidence; see the
+[host qualification policy](qualification/HOST-QUALIFICATION.md).
 
 ### Repository installers
 
-Use the repository installers when developing or when you need an explicit
-copy or link installation:
+Clone the repository with Git, then run its installers when you need an
+explicit copy or link installation. For example, in PowerShell, from a
+directory where you want to create a checkout:
 
 ```powershell
+git clone https://github.com/amdluigi/sdlc.git
+Set-Location sdlc
 .\scripts\install.ps1 -Profile copilot-vscode -Scope project -Mode copy -TargetProject C:\dev\my-app
 ```
 
@@ -938,6 +995,11 @@ preparation without requiring private maintainer material.
 The `sdlc` repository is the public code authority for its product code,
 tests, documentation, CI, releases, and contributions. Public changes are
 reviewed and merged through ordinary pull requests.
+
+The current public Git history begins with a source snapshot. Earlier
+revision identifiers and pull-request references in historical plans or
+qualification records describe their original context; they may not resolve
+in this repository and do not establish current release qualification.
 
 ## Documentation
 
