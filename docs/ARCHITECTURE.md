@@ -178,15 +178,20 @@ skills/
 │   │   └── registry.json       the interfaces and where they are invoked
 │   ├── contracts/
 │   │   └── strict input and result schemas
-│   └── scripts/
+│   └── scripts/                deterministic Python helpers (stdlib only)
 │       ├── adaptive_extensions.py
 │       ├── artifact_contracts.py
 │       ├── config_contract.py
+│       ├── delivery_profile.py
 │       ├── manage_extensions.py
 │       ├── manage_install.py   init, check, and download
+│       ├── manage_metrics.py
+│       ├── manage_runs.py
 │       ├── operator_reports.py
+│       ├── reconcile_artifacts.py
 │       ├── resolve_providers.py
-│       └── validate_artifacts.py
+│       ├── validate_artifacts.py
+│       └── ...                 Command Center and opt-in execution helpers
 ├── sdlc-MODULE_NAME/           one implementation, repeated 22 times
 │   ├── SKILL.md
 │   ├── sdlc-capability.json
