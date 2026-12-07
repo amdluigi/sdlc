@@ -32,14 +32,15 @@ and coordinates readiness.
 _Avoid_: master module, workflow script
 
 **Core module**:
-A bundled lifecycle capability with a registry-defined trigger, exit signal,
-and evidence contract.
+A bundled lifecycle capability whose placement is defined by the registry
+and whose trigger, exit signal, and evidence contract are declared by its
+bundled implementation.
 _Avoid_: sub-skill, plugin
 
 **Replacement provider**:
 One explicitly configured installed Agent Skill that supplies instructions for
-a core module while the core registry and orchestrator retain trigger,
-evidence, freshness, and readiness authority.
+a core module while the first-party core declaration and orchestrator retain
+trigger, evidence, freshness, and readiness authority.
 _Avoid_: replacement module, provider chain, automatic skill selection
 
 **Domain module**:
@@ -48,8 +49,10 @@ analysis and evidence without taking ownership of the delivery lifecycle.
 _Avoid_: always-on review, lifecycle replacement
 
 **Module registry**:
-The machine-readable source of truth for core module identity, order,
-triggers, exit signals, paths, and evidence contracts.
+The machine-readable source of truth for core module identity, category,
+order, replacement eligibility, delivery-phase placement, and domain
+vocabulary. Bundled capability declarations own their triggers, instruction
+paths, exit signals, and evidence contracts.
 _Avoid_: module list, routing table
 
 **Project configuration**:

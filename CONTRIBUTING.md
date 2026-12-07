@@ -95,10 +95,12 @@ rule, architecture decision, correction, or domain term.
 
 1. Define the behavioral gap and one coherent outcome.
 2. Check the charter and existing registry for overlap.
-3. Update the applicable `MODULE.md`.
+3. Update the applicable `skills/sdlc-MODULE_ID/SKILL.md`.
 4. Update `REFERENCE.md` or module assets only when progressive detail is
    necessary.
-5. Update the registry evidence contract when exit requirements change.
+5. Update the implementation's `sdlc-capability.json` when its trigger, exit
+   signal, or evidence contract changes. Change the registry only when its
+   placement or replacement metadata changes.
 6. Add positive, negative, counterexample, and pressure evaluations.
 7. Add deterministic unit coverage for script behavior.
 8. Update README and architecture documentation when public behavior changes.
@@ -113,7 +115,8 @@ beside the control plane:
 
 ```text
 skills/sdlc-MODULE_ID/
-└── SKILL.md
+├── SKILL.md
+└── sdlc-capability.json
 ```
 
 Optional detail belongs beside it:
@@ -121,7 +124,6 @@ Optional detail belongs beside it:
 ```text
 skills/sdlc-MODULE_ID/
 ├── SKILL.md
-├── sdlc-capability.json
 ├── REFERENCE.md
 └── assets/
 ```
@@ -139,8 +141,9 @@ Then update:
 - plugin version metadata.
 
 Module IDs are stable kebab-case. Registry order values are unique and
-contiguous. Every module needs a category, trigger, exit signal, instruction
-path, and non-empty evidence contract.
+contiguous. The registry declares placement and replacement eligibility; the
+implementation declaration supplies the trigger, instruction path, exit
+signal, and non-empty evidence contract.
 
 ## Contributing an Extension
 
@@ -235,7 +238,8 @@ Before release, also:
 6. Run the complete release gate and final checks:
 
    ```powershell
-   python scripts\qualify.py gate --release 1.0.0
+   $release = (Get-Content .claude-plugin\plugin.json -Raw | ConvertFrom-Json).version
+   python scripts\qualify.py gate --release $release
    python -m unittest -q
    python scripts\validate.py
    & "C:\Program Files\Git\bin\bash.exe" -n scripts/install.sh

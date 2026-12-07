@@ -141,8 +141,11 @@ project-owned configuration and standards.
 
 The repository ships:
 
-- one discoverable `sdlc` skill;
-- internal core modules registered through one machine-readable registry;
+- one discoverable `sdlc` control plane and 22 discoverable bundled
+  implementation skills;
+- core module placement registered through one machine-readable registry,
+  with capability contracts declared by the implementations;
+- a separate, explicitly invoked post-execution evaluator skill;
 - project-level module configuration;
 - a capability evidence ledger and coverage report;
 - a product requirements document module and template;
@@ -166,8 +169,8 @@ The repository does not aim to:
 
 ## Repository Evolution
 
-The primary evolution unit is a core module or a project extension, not a new
-top-level skill.
+The primary evolution unit is a core capability or a project extension.
+Each core capability is served by its own top-level implementation skill.
 
 A capability belongs in a core module when it is:
 

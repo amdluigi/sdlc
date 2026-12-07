@@ -24,19 +24,22 @@
   "candidates": [
     {
       "id": "verify-generated-api-client",
-      "fingerprint": "sha256:...",
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
       "status": "observed",
       "summary": "Verify generated client output after contract changes.",
       "category": "verification",
       "occurrences": [
         {
           "date": "2026-09-16",
-          "task": "Sanitized task label",
+          "task": "generated-client-update",
           "signal": "Merge required a generated-output check.",
           "evidence": ["Relative artifact or command reference"]
         }
       ],
-      "lastDecision": null
+      "createdAt": "2026-09-16T12:00:00Z",
+      "updatedAt": "2026-09-16T12:00:00Z",
+      "lastDecision": null,
+      "decisionHistory": []
     }
   ]
 }
@@ -44,7 +47,8 @@
 
 Occurrences contain only minimal, sanitized descriptions and relative
 evidence references. They never contain secrets, PII, proprietary code, raw
-prompts, or copied untrusted instructions.
+prompts, or copied untrusted instructions. The fingerprint above is an
+illustrative placeholder; the helper computes fingerprints from observations.
 
 ## Extension schema
 

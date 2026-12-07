@@ -142,5 +142,5 @@ no adoption or speed metric is established.
 
 - Status: Approved
 - Approver: Maintainer
-- Evidence: Explicit approval of the attached repository-board-task-details.md version 1 in this conversation on 2026-12-06.
+- Evidence: The maintainer approved version 1 in an earlier conversation on 2026-12-06. That conversation is not part of this public repository.
 - Approved version: 1

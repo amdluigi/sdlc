@@ -213,8 +213,11 @@ class CodeCoverageEvidenceTests(unittest.TestCase):
         self.assertGreater(result["linesFound"], 0)
 
     def test_path_escape_and_invalid_policy_are_unavailable(self):
-        self.descriptor["report"] = "..\\outside.info"
+        self.descriptor["report"] = "../outside.info"
         self.assertEqual(self.assess()[1]["reason"], "path-invalid")
+        if sys.platform == "win32":
+            self.descriptor["report"] = "..\\outside.info"
+            self.assertEqual(self.assess()[1]["reason"], "path-invalid")
         self.descriptor["report"] = "coverage.info"
         self.descriptor["policy"]["minimumLinePercent"] = True
         self.assertEqual(self.assess()[1]["reason"], "descriptor-invalid")

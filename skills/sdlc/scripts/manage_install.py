@@ -14,10 +14,10 @@ tested:
 ``download``
     Install the bundled implementations ``check`` found missing.
 
-Separating them makes each one an explicit act. Configuration is created
-because someone asked for it, not as a side effect of the first
-non-trivial task, and nothing is installed except by a command a
-developer ran.
+Separating them makes each one an explicit operation. The orchestrator may
+invoke ``init`` on the first non-trivial task; ``check`` does not create a
+missing configuration. Loading an existing configuration can normalize it,
+and installation requires an explicit ``download --run`` operation.
 """
 
 import argparse

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "kind": "sdlc-qualification-manifest",
-  "release": "1.2.10",
+  "release": "1.2.12",
   "skill": {
     "id": "sdlc",
-    "version": "1.2.10",
+    "version": "1.2.12",
     "source": "skills/sdlc",
     "discoverableSkillCount": 23,
     "moduleCount": 22,
@@ -51,7 +51,7 @@
     "files": [
       {
         "path": "SKILL.md",
-        "sha256": "b155d18d7e6cbd84ddaa92ec5ed23357f05ddb6c4c9409890a8d3b26f70d565f"
+        "sha256": "59d102c87f7ab92c7af2edc8d9b480066c3c7a684c4d0a8dd40c86e4916f0deb"
       },
       {
         "path": "assets/native-profiles/sdlc-architecture.agent.md",
@@ -407,7 +407,7 @@
       },
       {
         "path": "scripts/delivery_profile.py",
-        "sha256": "84c3169318b582d0a0299a0c31552939800098ea48c28abb33ad8399ed1946ba"
+        "sha256": "6570f2522e65737ed75f03537547b19fe4b35d8ae601eda57aeab1ac414c91f4"
       },
       {
         "path": "scripts/evaluate_runs.py",
@@ -479,7 +479,7 @@
       },
       {
         "path": "scripts/manage_install.py",
-        "sha256": "e7aee4fe0afcdd2359a8e7b0d370191dc793903259093392754fe1510568b26c"
+        "sha256": "496fd88517244130ed9f9f1666a248adb57522eb0b8aebb44cf5bf80b0cc94fc"
       },
       {
         "path": "scripts/manage_metrics.py",
@@ -534,7 +534,7 @@
         "sha256": "61a0392830aa6d3e63fd723c6c3d6b612a6f8cda5cd1b805a74c8475d3f4c9a2"
       }
     ],
-    "bundleSha256": "6cf2b7199352ec851fc2cc401271a3e1b0d3af151aaabaa676443022f92cfc3e"
+    "bundleSha256": "993458e2d0772785aff7e0f161219e53856250240666fb3f291f7d52d671521c"
   },
   "profiles": [
     {
@@ -852,7 +852,7 @@
       "files": [
         {
           "path": "REFERENCE.md",
-          "sha256": "b167036dcbbbf276769705e8e53a3acc11ae4b89871ccb3f9a1ae6ee7238f7e0"
+          "sha256": "19598601b2c694a912339ca01ba8987bf2b7d173830720c9a89fbb66f0efd6b4"
         },
         {
           "path": "SKILL.md",
@@ -863,7 +863,7 @@
           "sha256": "bbdbf2be5667d72ca6c514d965228d2c090fa75d3e7f4308405c91f727efd2b7"
         }
       ],
-      "bundleSha256": "3715e3ecf71132f3dc19ff19daeee0ae66c4df414cd7310b2592a30484df4d70"
+      "bundleSha256": "7eeabdd7a27c4509d071f8d749e8ef31e7d3f8f7c8a670cfa7fdf28ddbe66713"
     },
     {
       "id": "sdlc-data-migration",

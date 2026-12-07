@@ -304,14 +304,22 @@ class RuntimeCommandsTests(unittest.TestCase):
         self.activate_supervised()
         store = controls.inspect_controls(self.root)["store"]
         self.assertEqual(retained, store["retainedManual"])
-        # Execute the actual pre-change reader in memory, not a reconstruction.
-        original = subprocess.run(["git", "show",
-            "f99e09c1b254592d28b9b08172c416d067ce5652:skills/sdlc/scripts/execution_controls.py"],
-            cwd=SCRIPTS.parents[2], capture_output=True, text=True, check=True).stdout
-        legacy = {"__name__": "legacy_controls"}
-        exec(compile(original, "<baseline-controls>", "exec"), legacy)
-        self.issue(lambda: legacy["_store"](store), "E_SCHEMA_UNKNOWN")
-        self.issue(lambda: legacy["validate_controls_policy"](store["policy"]), "E_EXECUTION_VERSION")
+        record_schema = json.loads(
+            (SCRIPTS.parent / "contracts" / "execution-controls-record.schema.json")
+            .read_text(encoding="utf-8")
+        )
+        policy_schema = json.loads(
+            (SCRIPTS.parent / "contracts" / "execution-controls-policy.schema.json")
+            .read_text(encoding="utf-8")
+        )
+        self.assertFalse(record_schema["additionalProperties"])
+        self.assertEqual(record_schema["properties"]["schemaVersion"]["const"], 1)
+        self.assertEqual(policy_schema["properties"]["schemaVersion"]["const"], 1)
+        legacy_fields = tuple(record_schema["properties"])
+        controls.contracts._object(retained, "", legacy_fields)
+        controls.contracts._version(retained["policy"])
+        self.issue(lambda: controls.contracts._object(store, "", legacy_fields), "E_SCHEMA_UNKNOWN")
+        self.issue(lambda: controls.contracts._version(store["policy"]), "E_EXECUTION_VERSION")
         self.issue(lambda: controls.configure_controls(self.root, controls_policy(False)),
                    "E_CONTROLS_CAPABILITY")
         self.assertEqual(store, controls.inspect_controls(self.root)["store"])

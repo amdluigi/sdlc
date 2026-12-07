@@ -9,11 +9,11 @@ version: 2
 
 ## Problem and context
 
-The Command Center currently shows workflow activities only when a developer
-has selected or started a manager execution. An SDLC skill session can create
-a multi-activity plan without creating a manager execution, leaving the
-developer unable to see which activities have not started, are underway, are
-blocked, or are complete.
+Before version 1, the Command Center showed workflow activities only when a
+developer had selected or started a manager execution. An SDLC skill session
+could create a multi-activity plan without creating a manager execution,
+leaving the developer unable to see which activities had not started, were
+underway, were blocked, or were complete.
 
 Version 1 delivered the session-bound activity board in the Command Center
 sidebar. Version 2 proposes moving it to the main editor area so it has more

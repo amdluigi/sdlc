@@ -9,11 +9,11 @@ version: 2
 
 ## Problem and context
 
-The reliable execution foundation merged in
-[amdluigi/sdlc#43](https://github.com/amdluigi/sdlc/pull/43) provides validated
-context delivery, deterministic prompts and attributable local request
-accounting. It does not establish a comparable efficiency baseline or prove
-token or cost savings.
+The reliable execution foundation provides validated context delivery,
+deterministic prompts and attributable local request accounting. Its earlier
+pull request is not present in this repository's current public history. The
+foundation does not establish a comparable efficiency baseline or prove token
+or cost savings.
 
 The current VS Code adapter consumes model response text but does not expose
 authoritative input, output, cached or billable token usage, actual cost or
@@ -205,12 +205,12 @@ report.
 - Reuse existing request accounting, tests and validation where their
   semantics fit; do not reinterpret existing telemetry or qualification data
   as benchmark usage.
-- Preserve [amdluigi/sdlc#42](https://github.com/amdluigi/sdlc/issues/42) as an
-  open, unexplained Windows investigation. Passing tests do not establish a
-  cause or fix.
-- The maintainer defers efficiency proof to users. Model routing and parallel
-  orchestration remain separate product changes; neither is implemented by
-  this baseline tool.
+- Preserve the unexplained Windows cancellation, heartbeat and cleanup
+  investigation. Its earlier issue is not present in the current public
+  history; passing tests do not establish a cause or fix.
+- At approval, the maintainer deferred efficiency proof to users. Model
+  routing and parallel orchestration were separate product changes, not
+  outcomes of this baseline tool.
 
 ## Success measures
 

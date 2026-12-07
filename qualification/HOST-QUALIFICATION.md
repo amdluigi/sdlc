@@ -20,8 +20,10 @@ Markdown file.
 2. Add deterministic installation coverage using only synthetic roots.
 3. Run the manifest-selected behavioral cases on a project-copy baseline at
    least five times and retain only sanitized aggregates.
-4. Verify discovery exposes only `sdlc`, the complete bundle hashes match, and
-   default, disabled, invalid, and lazy-loading behavior is observed.
+4. Verify discovery exposes the `sdlc` control plane and every bundled
+   implementation, the complete bundle hashes match, and default, disabled,
+   invalid, and lazy-loading behavior is observed. A Skills CLI wildcard may
+   also discover standalone skills that are not in the qualified bundle.
 5. Record exact client version, skill version, installation cell, and review
    decision without personal paths, prompts, responses, or model identifiers.
 6. Promote to Qualified only after the release gate accepts the profile.

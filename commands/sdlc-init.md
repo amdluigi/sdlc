@@ -3,7 +3,7 @@ name: sdlc-init
 description: Create the SDLC project configuration when the project has none. Use before the first non-trivial change in a project with no .sdlc/config.json, or when a developer asks to configure, enable, disable, or replace lifecycle phases.
 ---
 
-Create `.sdlc/config.json` for this project.
+Create `.sdlc/config.json` for this project with `manage_install.py init`.
 
 Use this before the first non-trivial change in a project that has no
 configuration, or when a developer wants to enable, disable, or replace a
@@ -11,10 +11,11 @@ lifecycle capability and has nothing to edit yet. SDLC runs it without being
 asked; a developer can also run it directly. Skip it for trivial work, which
 needs no configuration.
 
-Run, from the installed `sdlc` skill directory:
+Run from the target project root after setting `SDLC_SKILL_DIR` to the
+installed control-plane directory:
 
 ```bash
-python scripts/manage_install.py init --project-root .
+python "$SDLC_SKILL_DIR/scripts/manage_install.py" init --project-root .
 ```
 
 The configuration lists every capability grouped by delivery phase, all

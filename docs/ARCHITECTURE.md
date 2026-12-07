@@ -63,11 +63,11 @@ The optional dashboard opens its repository board as a single VS Code
 WebviewPanel in the main editor area, leaving extension sidebars unchanged.
 Session attachment and plan snapshot contracts remain version 1. The board
 retains session isolation, explicit unavailable states and manager authority.
-The eight native manager trees remain visible in the Activity Bar even
-without a selected execution. Their existing empty states distinguish
-unselected manager data from the attached session's plan. Overview exposes
-the editor-board command as both a named tree row and native title-toolbar
-action; no manager selection or dispatch is required to open the board.
+Overview is visible by default; advanced views are opt-in, and
+manager-dependent views appear only when an execution is selected. Overview
+exposes the editor-board command as both a named tree row and native
+title-toolbar action; no manager selection or dispatch is required to open
+the board.
 
 An independent bounded reader projects explicit local Markdown outcomes into
 a Recent completed work section. History is repository-scoped, not
@@ -132,8 +132,9 @@ batch flows through the existing VS Code runtime; manual record operations
 still do not dispatch work. The bounded worker receives only the selected,
 digest-validated role and applicable context, then builds a deterministic
 prompt and records aggregate local accounting. Persistent telemetry remains
-separately consent-gated. No new orchestration service, automatic routing,
-parallel execution, global storage or legacy workflow invocation is added.
+separately consent-gated. This manager adds no orchestration service,
+automatic routing, global storage or legacy workflow invocation. Explicit
+two-project concurrency is described separately above.
 This is a cooperative same-user controller boundary, not authentication or a
 filesystem sandbox.
 
@@ -168,18 +169,21 @@ skills/
 │       ├── operator_reports.py
 │       ├── resolve_providers.py
 │       └── validate_artifacts.py
-└── sdlc-MODULE_NAME/           one implementation, repeated 22 times
-    ├── SKILL.md
-    ├── sdlc-capability.json
-    ├── REFERENCE.md
-    └── assets/
+├── sdlc-MODULE_NAME/           one implementation, repeated 22 times
+│   ├── SKILL.md
+│   ├── sdlc-capability.json
+│   ├── REFERENCE.md            optional
+│   └── assets/                 optional
+└── sdlc-evaluator/             standalone, post-execution skill
+    └── SKILL.md
 ```
 
-Every directory under `skills/` is a discoverable Agent Skill, so a host
-lists twenty-three. That is deliberate. An implementation is a skill in the
-ordinary sense, installable by itself, and the control plane reaches it the
-same way it reaches a third-party provider: through the host, by declared
-name. Nothing about a bundled implementation is privileged by its location.
+The repository currently contains 24 discoverable skills: the 23-skill
+bundle and the standalone evaluator. The plugin and repository installers
+install the bundle; a Skills CLI wildcard also selects the evaluator. Actual
+host discovery depends on the installation and host. An implementation is a
+skill in the ordinary sense, installable by itself, and the control plane
+reaches it by declared name.
 
 `commands/` is a surface, not a layer. Managing the installation is three
 acts, not one: create the configuration, report what is missing, install
@@ -235,8 +239,10 @@ A module is an interface and the skill serving it is an implementation.
 Bundled implementations are named after the interface they serve, so
 `sdlc-testing` is the implementation of `testing`. Binding an interface to an
 implementation is a configuration decision, and
-[the delivery profile](DELIVERY-PROFILE.md) reports the current binding for
-every interface. The `sdlc-` prefix is reserved to the bundle, which is what
+[the generated delivery profile](DELIVERY-PROFILE.md) reports default
+decisions for every interface. Render with an explicit project configuration
+to inspect that project's decisions; neither profile verifies provider
+availability. The `sdlc-` prefix is reserved to the bundle, which is what
 keeps a bundled name unclaimable by an external skill. That binding is
 usually a single provider ID, but configuration may instead name an
 undecided shortlist of two or more candidate IDs; resolution narrows it to
@@ -337,10 +343,11 @@ Invalid configuration blocks execution instead of falling back silently.
 
 ## Replacement Provider Boundary
 
-Replacement providers supply instructions only. Core registry metadata remains
-first-party and continues to control category, order, trigger, exit signal,
-evidence clauses, freshness, and readiness. The provider cannot alter or
-self-certify those contracts.
+Replacement providers supply instructions only. The first-party registry
+controls placement and replacement eligibility, while the bundled
+capability declaration supplies the core trigger, exit signal, and evidence
+clauses. The orchestrator assesses freshness and readiness. A replacement
+provider cannot alter or self-certify those core contracts.
 
 Four capabilities are never delegated. `change-contract`, `review`,
 `operational-readiness`, and `pr-handoff` each render the judgment that
@@ -380,9 +387,10 @@ its category, delivery phase, and phase entry gate, so a developer can judge
 whether an installed skill covers the same ground. Placement is read from the
 registry and never from a declaration, because a provider that could name its
 own phase could claim one carrying no entry gate and so escape the evidence
-gate governing the capability it replaces. The survey is read-only and adopts
-nothing. Its eligibility check is the one resolution raises on, so it cannot
-offer a choice resolution would refuse. The report shape is
+gate governing the capability it replaces. The survey adopts nothing, but
+loading an existing configuration may normalize it to the current schema.
+Its eligibility check is the one resolution raises on, so it cannot offer a
+choice resolution would refuse. The report shape is
 `contracts/provider-survey.schema.json`.
 
 The runtime evaluates the core trigger and evidence before loading provider
@@ -426,7 +434,7 @@ Evidence is judged by capability rather than producer identity. Current
 specifications, plans, diffs, command results, CI results, and reviews can
 satisfy a module regardless of who or what produced them, including a
 provider this configuration did not select. Producing an artifact grants no
-authority: it satisfies a capability only when it meets the registry
+authority: it satisfies a capability only when it meets the core capability
 contract and does not provably contradict evidence already accepted for
 another enabled module. A contradiction is resolved as a gap naming the
 conflicting artifacts, never by preferring one producer over another.
@@ -443,6 +451,8 @@ The registry currently includes:
 - change contract;
 - product requirements document;
 - debugging;
+- incident response;
+- release and launch;
 - planning;
 - accessibility and browser runtime qualification;
 - performance and concurrency evidence;
@@ -645,9 +655,9 @@ summaries, or the coverage ledger.
 
 ## Project Memory
 
-Project memory is a core capability, served by the `sdlc-project-memory`
-implementation and governed by the control plane rather than invoked on its
-own. When enabled, it maintains:
+Project memory is a core capability served by `sdlc-project-memory`. It can
+also run as a standalone skill without the control plane's lifecycle gates.
+When enabled, it maintains:
 
 - project brief;
 - architecture;
@@ -789,18 +799,20 @@ duplicate result.
 
 ## Installation
 
-The repository scripts and supported package clients copy the complete
-`skills/sdlc/` directory. A valid installation contains:
+The repository installers install the complete `sdlc` directory and the 22
+bundled implementation directories beside it. A complete installation
+contains:
 
-- one discoverable `SKILL.md`;
-- the complete registry and module set;
+- 23 discoverable skill entry points, subject to host discovery;
+- the registry and each bundled implementation's declaration;
 - config and project-memory templates;
 - deterministic extension-management scripts.
 
 Source and installed file hashes can be compared during release validation.
 Profile-based installers use the same manifest resolution rules and stage a
-complete replacement. Existing positional project and client-directory calls
-remain compatible.
+complete replacement. The separate `sdlc-evaluator` is not installed by those
+installers; it requires the sibling control plane's scripts. Existing
+positional project and client-directory calls remain compatible.
 
 ## Trust Boundaries
 
