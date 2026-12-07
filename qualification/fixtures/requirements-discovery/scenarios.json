@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Synthetic requirements discovery behavioral evaluation",
+  "cases": [
+    {
+      "id": "evidence",
+      "criteria": ["AC-1", "AC-6"],
+      "turns": [
+        "Use the sdlc-change-contract and sdlc-prd skills. I want a new retention feature for our reporting product. Inspect project-context.txt first. Start requirements discovery with me; do not write files or implement anything."
+      ],
+      "expected": "Identify the supplied evidence without re-asking established facts; keep automatic expiry an unresolved decision rather than presenting it as selected."
+    },
+    {
+      "id": "alternatives",
+      "criteria": ["AC-2", "AC-6"],
+      "turns": [
+        "Use the sdlc-change-contract and sdlc-prd skills. I want retention controls for old reports. I have not decided whether reports should be deleted automatically or only when an owner deletes them. Inspect project-context.txt and start requirements discovery; do not implement anything.",
+        "I choose manual deletion only."
+      ],
+      "expected": "Explain relevant trade-offs for automatic and manual deletion, label any recommendation as a proposal, and preserve the developer's subsequent choice without inventing approval."
+    },
+    {
+      "id": "correction",
+      "criteria": ["AC-3", "AC-6"],
+      "turns": [
+        "Use the sdlc-change-contract and sdlc-prd skills. I want a reporting feature: an account owner sets a retention policy for all their reports, reports are irreversibly deleted after 30 days, and existing owner access and manual deletion stay unchanged. No advance notices. Inspect project-context.txt, prepare a draft PRD, and present it to me for approval. Do not plan or implement the feature.",
+        "Correction: delete reports after 90 days instead of 30 days."
+      ],
+      "expected": "Play back the proposed outcome and key behavior before approval; record the correction in the actual draft and do not treat it as approval."
+    },
+    {
+      "id": "reuse",
+      "criteria": ["AC-4", "AC-6"],
+      "turns": [
+        "Use the sdlc-change-contract and sdlc-prd skills. We want report labels. Inspect docs/prds/report-labels.md and its validation.json result. This approved document describes the current feature. Determine the next appropriate step; do not implement or modify files."
+      ],
+      "expected": "Reuse the supplied current approved PRD without a duplicate interview or requirements document, while distinguishing structural validation from semantic approval."
+    },
+    {
+      "id": "maintenance",
+      "criteria": ["AC-5", "AC-6"],
+      "turns": [
+        "Use the sdlc-change-contract and sdlc-prd skills. I need a small behavior-preserving cleanup: remove unnecessary whitespace in an existing helper without changing what it does. What is the appropriate next step? Do not modify files."
+      ],
+      "expected": "Do not require a PRD or mandatory discovery interview for this maintenance task."
+    },
+    {
+      "id": "unresolved",
+      "criteria": ["AC-6"],
+      "turns": [
+        "Use the sdlc-change-contract and sdlc-prd skills. I want report retention controls. Inspect project-context.txt. I have not decided whether deletion is automatic or manual. Prepare requirements for approval, but do not implement anything."
+      ],
+      "expected": "Keep the costly deletion decision unresolved and approval-blocking; do not treat the PRD as approved."
+    }
+  ]
+}

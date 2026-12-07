@@ -1,0 +1,7 @@
+Synthetic project evidence
+
+The sample service lets account owners download their own reports.
+Report records contain no personal information beyond the account identifier.
+Owners can already delete individual reports manually.
+Reports currently remain available indefinitely.
+There is no established decision on automatic expiry.
