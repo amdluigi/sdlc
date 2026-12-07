@@ -1,17 +1,19 @@
 # SDLC
 
-[`sdlc`](skills/sdlc) is one portable [Agent Skill](https://agentskills.io)
-for AI-assisted software delivery. It guides an agent from a request to one
-reviewable change using current, inspectable evidence across seven delivery
-phases: inception, triage, design, implementation, verification, delivery,
-and operate.
+[`sdlc`](skills/sdlc) is a portable [Agent Skill](https://agentskills.io)
+that gives AI coding agents a structured software delivery workflow. Instead
+of repeating engineering expectations in every prompt, you install SDLC once
+and let it guide the agent from request to reviewable change using current,
+inspectable evidence across seven delivery phases: inception, triage, design,
+implementation, verification, delivery, and operate.
 
-The repository ships a suite: one control plane skill named `sdlc`, and one
-implementation skill per lifecycle capability, named `sdlc-<capability>`. The
-control plane binds each capability to an implementation and loads it only
-when its task triggers apply. Installing the suite gives you all of them.
-Installing a single implementation on its own is also supported, and gives you
-that discipline without the gates the control plane enforces.
+The repository ships a suite: one control plane skill named `sdlc`, and 22
+implementation skills named `sdlc-<capability>` (one per lifecycle
+capability). The control plane selects and loads only the capabilities that
+apply to your task. Installing the full suite gives you the complete
+gated workflow; installing a single `sdlc-<capability>` skill on its own is
+also supported if you only want that standalone discipline without the
+control plane's gates.
 
 [![Development managed by SDLC across seven delivery phases: inception, triage, design, implementation, verification, delivery, and operate. Verification can return the change to an earlier phase when evidence changes.](docs/images/sdlc-development-flow/01-development-lifecycle.svg)](docs/SDLC-DEVELOPMENT-FLOW.md)
 
@@ -19,47 +21,142 @@ that discipline without the gates the control plane enforces.
 
 | Goal | Start here |
 |------|------------|
-| Use SDLC in a project | [Use SDLC](#use-sdlc) |
-| Check or repair the installation | [Operating commands](#operating-commands) |
-| Configure modules or organization behavior | [Configure or extend SDLC](#configure-or-extend-sdlc) |
-| Inspect the opt-in supervised execution preview | [Native execution](docs/NATIVE-EXECUTION.md) |
-| Inspect opt-in retry, pause and cancellation-intent controls | [Execution controls](docs/EXECUTION-CONTROLS.md) |
-| Record separately consented, explicitly supplied execution observations | [Execution telemetry](docs/EXECUTION-TELEMETRY.md) |
-| Assess selected Node line-coverage evidence | [Code-coverage evidence](skills/sdlc-testing/references/code-coverage.md) |
-| Analyze selected execution history and review inactive estimate proposals | [Execution insights](docs/EXECUTION-INSIGHTS.md) |
+| New to SDLC? Install and run your first task | [Quick start (step by step)](#quick-start-step-by-step) |
+| Use SDLC day to day (prompts, project files, examples) | [Use SDLC](#use-sdlc) |
+| Install for a specific IDE, CLI, or offline setup | [Install SDLC](#install-sdlc) |
+| Check or repair an existing installation | [Operating commands](#operating-commands) |
+| Configure modules, replacement providers, or extensions | [Configure or extend SDLC](#configure-or-extend-sdlc) |
+| Contribute to SDLC or prepare a release | [Maintain and release SDLC](#maintain-and-release-sdlc) |
+
+Optional and advanced guides:
+
+| Optional capability | Guide |
+|---------------------|-------|
 | Inspect session progress and optional manager data in VS Code | [Command Center and dashboard](packages/sdlc-dashboard/README.md) |
-| Contribute to the skill or prepare a release | [Maintain and release SDLC](#maintain-and-release-sdlc) |
+| Try SDLC and the manual execution manager in a disposable repo | [Execution tryout](docs/EXECUTION-TRYOUT.md) |
+| Inspect the opt-in supervised execution preview | [Native execution](docs/NATIVE-EXECUTION.md) |
+| Inspect opt-in retry, pause, and cancellation-intent controls | [Execution controls](docs/EXECUTION-CONTROLS.md) |
+| Record separately consented, explicitly supplied execution observations | [Execution telemetry](docs/EXECUTION-TELEMETRY.md) |
+| Analyze selected execution history and review inactive estimate proposals | [Execution insights](docs/EXECUTION-INSIGHTS.md) |
+| Assess selected Node line-coverage evidence | [Code-coverage evidence](skills/sdlc-testing/references/code-coverage.md) |
 
-## Start here
+## Quick start (step by step)
 
-The bundle version is synchronized across all host plugin manifests, the
-Claude marketplace, core skill and qualification manifest. Every new
-content-changing commit advances it;
-see the [version policy](CONTRIBUTING.md#version-every-content-commit).
-Merging a new version does not update previously installed copies.
+Follow these five steps to install SDLC in your environment and run your
+first task.
 
-Install SDLC in the project where your agent works:
+### Step 1: Check prerequisites
+
+- **An Agent Skills-compatible host** such as Claude Code, VS Code Copilot,
+  Copilot CLI, Codex, Cursor, or Antigravity.
+- **Python 3** on your `PATH` (used by the bundled local helper scripts; no
+  third-party Python packages are required).
+- **Node.js / `npx`** if you install with the Skills CLI (not required for
+  native plugins or the repository installers).
+
+### Step 2: Install SDLC in your environment
+
+Pick the option that matches your tool. The `sdlc` control plane needs its
+22 `sdlc-*` implementation skills installed beside it, so install the full
+suite rather than `--skill sdlc` alone.
+
+#### Option A: Skills CLI (recommended for most hosts)
+
+Run inside your project root (add `-g` to install globally for your user):
 
 ```bash
 npx skills add amdluigi/sdlc --skill '*'
 ```
 
-This selects the `sdlc` control plane, its 22 bundled implementations, and
-the separate `sdlc-evaluator` skill. The evaluator is not part of the bundle
-and is only used when explicitly invoked after completed work. The control
-plane does not contain its implementations, so installing `--skill sdlc` on
-its own leaves those capabilities missing. See
-[Install SDLC](#install-sdlc) for the plugin and for installing a single
-implementation on its own, and for a repository-installer alternative.
+This installs the `sdlc` control plane, all 22 bundled implementations, and
+the separate `sdlc-evaluator` skill (which runs only when you explicitly
+invoke it after completed work).
 
-Then make a normal request, for example:
+> **Windows note:** If `npx skills add` fails to clone with a
+> `core.fsmonitor` error, use **Option C** below to clone with Git and run
+> the repository installer instead.
+
+#### Option B: Native host plugin or marketplace
+
+- **Claude Code:**
+  ```text
+  /plugin marketplace add amdluigi/sdlc
+  /plugin install amdluigi-sdlc@amdluigi
+  ```
+- **Codex:**
+  ```text
+  codex plugin marketplace add amdluigi/sdlc
+  ```
+  Then open the plugin directory, select marketplace `amdluigi`, and install
+  `amdluigi-sdlc`.
+- **Antigravity:**
+  ```text
+  agy plugin install https://github.com/amdluigi/sdlc
+  ```
+- **Cursor / Copilot CLI / VS Code Copilot:** see
+  [Native discovery for other agents](#native-discovery-for-other-agents) or
+  use Option A or Option C.
+
+#### Option C: Repository installer (copy or symlink, works offline)
+
+Clone this repository once, then install into your target project (or global
+home directory):
+
+```powershell
+# PowerShell (example: VS Code Copilot, project-local copy)
+git clone https://github.com/amdluigi/sdlc.git
+Set-Location sdlc
+.\scripts\install.ps1 -Profile copilot-vscode -Scope project -Mode copy -TargetProject C:\dev\my-app
+```
+
+```bash
+# Bash (example: Claude Code, project-local symlink)
+git clone https://github.com/amdluigi/sdlc.git
+cd sdlc
+./scripts/install.sh ~/dev/my-app --profile claude-code --scope project --mode link
+```
+
+Supported profiles are `copilot-vscode`, `claude-code`, and
+`generic-agent-skills`. Pass `-DryRun -Json` (PowerShell) or
+`--dry-run --json` (Bash) to preview destinations before writing files. See
+[Install SDLC](#install-sdlc) for global installs, manual copy locations,
+and host support levels.
+
+### Step 3: Reload your host and start a fresh chat
+
+Reload your IDE or restart your CLI, then open a **new chat session** in
+your target project. Existing chat sessions keep the skill instructions they
+loaded earlier. Confirm that `sdlc` and its `sdlc-*` skills are visible to
+the agent.
+
+### Step 4: Verify the installation (optional)
+
+- In **Claude Code**, run `/sdlc-check`.
+- In other hosts, run the bundled `manage_install.py check` helper shown in
+  [Operating commands](#operating-commands).
+
+SDLC also runs this check automatically when a session starts and will tell
+you if any enabled implementation skill is missing.
+
+### Step 5: Run your first SDLC task and commit project setup
+
+Give your agent a normal engineering request:
 
 > Use SDLC to add a validated settings endpoint.
 
-The agent evaluates the request and the repository before loading the
-applicable internal guidance. You do not invoke lifecycle modules yourself.
-For the first non-trivial task, review and commit the project resources
-described in [Project setup](#project-setup).
+You do not invoke individual lifecycle modules yourself. SDLC inspects the
+request and repository, loads only the modules whose triggers apply, and
+scales the process to the risk of the change.
+
+On your first non-trivial task, SDLC creates `.sdlc/config.json` (and
+`.sdlc/memory/` when needed) inside your project. Review and commit those
+files so teammates and future sessions share the same delivery policy and
+project context. See [Project setup](#project-setup) for details.
+
+> **Updating later:** Pulling or merging a newer version of this repository
+> does not update copied installations. Re-run `npx skills update --source amdluigi/sdlc`
+> (with `-g` for global installs) or re-run the repository installer, then
+> start a fresh chat.
 
 ## What SDLC does
 
@@ -193,9 +290,10 @@ continues without that phase.
 
 ## Use SDLC
 
-Follow [Start here](#start-here) to install the skill, then give the agent a
-normal feature, fix, refactor, or review request. See
-[Install SDLC](#install-sdlc) for host-specific installation options.
+Follow [Quick start (step by step)](#quick-start-step-by-step) to install
+the skill, then give the agent a normal feature, fix, refactor, or review
+request. See [Install SDLC](#install-sdlc) for host-specific installation
+options.
 
 ### Examples
 
@@ -394,6 +492,9 @@ names are in the file itself:
   },
   "measurement": {
     "enabled": false
+  },
+  "evaluation": {
+    "enabled": false
   }
 }
 ```
@@ -416,7 +517,7 @@ Without that rule a module could be moved to a phase that is checked later
 or not gated at all, which would let configuration weaken a safeguard
 instead of turning it off in the open.
 
-Each module takes one of four values:
+Each module accepts one of five value forms:
 
 | Value | Meaning |
 |-------|---------|
@@ -1027,8 +1128,10 @@ pass with its required deterministic and live evidence; see the
 ### Repository installers
 
 Clone the repository with Git, then run its installers when you need an
-explicit copy or link installation. For example, in PowerShell, from a
-directory where you want to create a checkout:
+explicit copy or link installation. Supported profiles are
+`copilot-vscode`, `claude-code`, and `generic-agent-skills`.
+
+Project-local install (copies or links into the target repository):
 
 ```powershell
 git clone https://github.com/amdluigi/sdlc.git
@@ -1040,6 +1143,17 @@ Set-Location sdlc
 ./scripts/install.sh ~/dev/my-app --profile claude-code --scope project --mode link
 ```
 
+User-global install (requires an explicit `-HomeRoot` / `--home-root` so the
+installer never writes to your home directory implicitly):
+
+```powershell
+.\scripts\install.ps1 -Profile copilot-vscode -Scope global -Mode copy -HomeRoot $HOME
+```
+
+```bash
+./scripts/install.sh --profile claude-code --scope global --mode copy --home-root "$HOME"
+```
+
 Use `-DryRun -Json` or `--dry-run --json` to inspect installer resolution
 without changing files.
 
@@ -1048,6 +1162,11 @@ without changing files.
 Read [Contributing](CONTRIBUTING.md) before changing the skill. It describes
 the public pull request flow, validation expectations, and release
 preparation without requiring private maintainer material.
+
+The bundle version is synchronized across all host plugin manifests, the
+Claude marketplace, core skill, and qualification manifest. Every new
+content-changing commit advances it; see the
+[version policy](CONTRIBUTING.md#version-every-content-commit).
 
 ## Public code authority
 
@@ -1063,16 +1182,40 @@ in this repository and do not establish current release qualification.
 ## Documentation
 
 The public repository contains the material needed to install, use, evaluate,
-and contribute to SDLC:
+and contribute to SDLC.
+
+### Core guides
 
 - [SDLC development flow](docs/SDLC-DEVELOPMENT-FLOW.md): visual lifecycle,
   evidence gate, and risk scaling.
+- [Delivery profile](docs/DELIVERY-PROFILE.md): generated view of every
+  capability, its delivery phase, and its default bundled implementation.
 - [Architecture](docs/ARCHITECTURE.md): orchestrator, configuration, modules,
   evidence, extensions, and helper boundaries.
 - [Repository charter](docs/REPOSITORY-CHARTER.md): mission, product
   boundaries, and stability promises.
 - [Canonical language](CONTEXT.md): repository-specific terms.
 - [Contributing](CONTRIBUTING.md): how to propose a focused public change.
+- [Host qualification policy](qualification/HOST-QUALIFICATION.md): evidence
+  levels and packaging notes for supported hosts.
+
+### Optional execution, dashboard, and benchmark guides
+
+- [Execution tryout](docs/EXECUTION-TRYOUT.md): step-by-step manual preview
+  in a disposable repository.
+- [Command Center and dashboard](packages/sdlc-dashboard/README.md): optional
+  VS Code extension for session progress and manager views.
+- [Bounded worker runtime](packages/sdlc-runtime/README.md): optional VS Code
+  extension for bounded native LM execution.
+- [Execution management](docs/EXECUTION-MANAGEMENT.md),
+  [contracts](docs/EXECUTION-CONTRACTS.md),
+  [controls](docs/EXECUTION-CONTROLS.md),
+  [telemetry](docs/EXECUTION-TELEMETRY.md),
+  [insights](docs/EXECUTION-INSIGHTS.md),
+  [model routing](docs/MODEL-ROUTING.md), and
+  [parallel batches](docs/PARALLEL-BATCHES.md).
+- [Offline efficiency baseline tooling](benchmarks/README.md): workload
+  manifest validation and observation reporting.
 
 Repository development artifacts and maintainer context are not required to
 install or use the skill.

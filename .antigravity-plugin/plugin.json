@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "amdluigi-sdlc",
   "displayName": "SDLC",
-  "version": "1.2.14",
+  "version": "1.2.15",
   "description": "A modular SDLC bundle that reuses verified lifecycle evidence and fills only missing work for scoped, tested, reviewed changes.",
   "suggestedPrompts": [
     "Use SDLC to implement a scoped change with focused tests.",
