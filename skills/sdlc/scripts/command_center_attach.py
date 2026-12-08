@@ -81,10 +81,31 @@ def build_request(session_id: str, execution_id: str | None = None, now: datetim
     return request
 
 
+def _clear_stale_plan(directory: Path, session_id: str) -> None:
+    """Remove a previous session's plan.json when a different session attaches."""
+    plan_path = directory / "plan.json"
+    if not plan_path.exists() and not plan_path.is_symlink():
+        return
+    if _is_link_or_reparse(plan_path) or not plan_path.is_file():
+        raise AttachError("attach-location-unsafe")
+    try:
+        if plan_path.stat().st_size <= 512 * 1024:
+            existing = json.loads(plan_path.read_text(encoding="utf-8"))
+            if isinstance(existing, dict) and existing.get("sessionId") == session_id:
+                return
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        pass
+    try:
+        plan_path.unlink()
+    except FileNotFoundError:
+        pass
+
+
 def write_request(project_root, session_id, execution_id=None, now=None) -> dict:
     root, target = locate_request(project_root)
     request = build_request(session_id, execution_id, now)
     target.parent.mkdir(parents=True, exist_ok=True)
+    _clear_stale_plan(target.parent, request["sessionId"])
     handle, temporary = tempfile.mkstemp(prefix=".attach-", suffix=".tmp", dir=target.parent)
     try:
         with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:

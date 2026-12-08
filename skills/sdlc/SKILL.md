@@ -5,7 +5,7 @@ license: MIT
 metadata:
   category: process
   architecture: modular
-  version: "1.2.16"
+  version: "1.2.17"
   sdlc-requires: "project-memory,project-standards,change-contract,prd,debugging,incident-response,release-launch,planning,accessibility-browser,performance-concurrency,observability,api-compatibility,data-migration,dependency-supply-chain,tdd,implementation,testing,security-auth,operational-readiness,review,pr-handoff,continuous-improvement"
 ---
 
@@ -45,8 +45,9 @@ installs anything, or enables telemetry.
 
 ## Command Center plan activity updates
 
-When this workflow creates a structured implementation plan in a local Git
-project, publish its bounded task state for the attached session:
+When this workflow runs a non-trivial or multi-step task in a local Git
+project with an attached session (whether or not a formal `docs/plans/` file
+is written), publish its bounded task state for the attached session:
 
 ```text
 python PATH_TO_SDLC/scripts/command_center_plan.py --project-root PROJECT_ROOT
@@ -57,8 +58,9 @@ same `sessionId` returned by `command_center_attach.py`, a stable kebab-case
 `planId`, an ISO UTC `updatedAt`, and every activity with its stable ID, short
 title, status, and prerequisite IDs. Follow the version-1 contract in
 `skills/sdlc/contracts/command-center-plan.schema.json`. Initialize every
-activity as `not_started`; publish the complete snapshot again when an
-activity starts, becomes blocked, completes, fails, or is cancelled.
+activity as `not_started` (or mark the active step `in_progress`); publish
+the complete snapshot again when an activity starts, becomes blocked,
+completes, fails, or is cancelled.
 
 Use only `not_started`, `in_progress`, `blocked`, `completed`, `failed`, or
 `cancelled`. Mark an activity `completed` only after its planned verification
@@ -67,11 +69,11 @@ The dashboard is read-only and cannot approve, dispatch, or accept work.
 
 Never include prompts or transcripts, source code, credentials, raw task
 output, free-text blocker explanations, or unrelated chat content. Keep task
-titles concise and limited to the work item. Do not publish when there is no
-structured plan or no local Git attachment. A nonzero exit or `blocked`
-response means the board was not updated; report the helper's stable error
-code and do not claim otherwise. Do not hand-edit or commit the Git-local
-snapshot.
+titles concise and limited to the work item. Do not publish for trivial
+single-step edits or when there is no local Git attachment. A nonzero exit or
+`blocked` response means the board was not updated; report the helper's
+stable error code and do not claim otherwise. Do not hand-edit or commit the
+Git-local snapshot.
 
 ## Gated delivery lifecycle
 

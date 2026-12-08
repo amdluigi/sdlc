@@ -119,6 +119,13 @@ test('skill publisher writes snapshots accepted by the dashboard reader', async 
     });
     assert.deepEqual(JSON.parse(output),{status:'published',taskCount:1});
     assert.deepEqual(plain(await activityPlan.readPlanSnapshot(root,'session-a')),snapshot);
+
+    // Attaching a new session clears the prior session's plan so the board
+    // renders an empty state instead of plan-session-mismatch.
+    execFileSync(python,[ATTACH_HELPER,'--project-root',root,'--session-id','session-b'],{
+      encoding:'utf8'
+    });
+    assert.equal(await activityPlan.readPlanSnapshot(root,'session-b'),null);
   } finally {
     fs.rmSync(root,{recursive:true,force:true});
   }
