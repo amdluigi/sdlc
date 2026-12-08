@@ -66,6 +66,44 @@ class CommandCenterAttachTests(unittest.TestCase):
             self.assertEqual((code, result["code"]), (2, code_name))
         self.assertFalse((self.project / ".git" / "sdlc").exists())
 
+    def test_new_session_clears_previous_session_plan_while_same_session_preserves_it(self):
+        (self.project / ".git").mkdir()
+        code, first = self.run_helper("--session-id", "session-a")
+        self.assertEqual(code, 0)
+        plan_path = self.project / ".git" / "sdlc" / "command-center" / "plan.json"
+        plan_payload = json.dumps(
+            {
+                "schemaVersion": 1,
+                "kind": "sdlc-command-center-plan",
+                "sessionId": "session-a",
+                "planId": "previous-work",
+                "updatedAt": "2026-12-08T10:00:00Z",
+                "tasks": [
+                    {
+                        "id": "task-one",
+                        "title": "Previous task",
+                        "status": "completed",
+                        "prerequisites": [],
+                    }
+                ],
+            }
+        )
+        plan_path.write_text(plan_payload, encoding="utf-8")
+
+        # Re-attaching the same session (e.g. binding an executionId) must keep its plan.
+        code, same = self.run_helper("--session-id", "session-a", "--execution-id", "exec-one")
+        self.assertEqual(code, 0)
+        self.assertEqual(same["sessionId"], "session-a")
+        self.assertTrue(plan_path.is_file())
+        self.assertEqual(plan_path.read_text(encoding="utf-8"), plan_payload)
+
+        # Attaching a new session must clear the stale plan from the earlier session.
+        code, next_session = self.run_helper("--session-id", "session-b")
+        self.assertEqual(code, 0)
+        self.assertEqual(next_session["sessionId"], "session-b")
+        self.assertFalse(plan_path.exists())
+        self.assertEqual(self.request()["sessionId"], "session-b")
+
 
 if __name__ == "__main__":
     unittest.main()
