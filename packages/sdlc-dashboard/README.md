@@ -11,18 +11,26 @@ configuration changes. The optional VSIX packaging tool is build-only.
 The package embeds the first-party manager scripts and contracts it needs.
 Node 22 or newer is required for packaging. From the public repository root:
 
-```powershell
+```bash
 npm --prefix packages ci --ignore-scripts
 npm --prefix packages run package:dashboard
+code --install-extension packages/dist/sdlc.sdlc-dashboard-0.5.3.vsix
+```
+
+Using **VS Code Insiders**? Replace `code` with `code-insiders`, or install
+the `.vsix` from the Extensions view menu (**`...` -> Install from VSIX...**).
+If multiple VS Code channels are installed and `code` is not on your `PATH`,
+invoke the exact executable for the IDE channel you currently run:
+
+```powershell
 $SdlcCheckout = (Get-Location).Path
 $CurrentIde = "C:\absolute\path\to\the\currently-running-IDE\Code.exe"
 & $CurrentIde --install-extension "$SdlcCheckout\packages\dist\sdlc.sdlc-dashboard-0.5.3.vsix"
 ```
 
 The local package build does not need VSCE's signing-helper postinstall
-download, so keep dependency lifecycle scripts disabled.
-Use the executable for the IDE channel and build you currently run. Packaging
-is local and does not publish or install the extension automatically.
+download, so keep dependency lifecycle scripts disabled. Packaging is local
+and does not publish or install the extension automatically.
 
 ## SDLC Command Center
 

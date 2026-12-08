@@ -12,6 +12,12 @@ design, implementation, verification, delivery, and operate.
 
 ## Why SDLC?
 
+- **Live Kanban board in VS Code (optional, recommended):** The companion
+  [Command Center extension](packages/sdlc-dashboard/README.md) automatically
+  attaches to your active AI session and renders a read-only Kanban board
+  (`Not started`, `In progress`, `Blocked`, `Completed`) plus recent
+  completed work right in your editor, so you see progress at a glance
+  without digging through chat transcripts.
 - **Evidence reuse, not blind ceremony:** SDLC inspects existing specs, CI
   runs, diffs, and work from humans or other skills, then loads only the
   modules needed to close actual gaps.
@@ -34,9 +40,10 @@ design, implementation, verification, delivery, and operate.
 | Goal | Start here |
 |------|------------|
 | New to SDLC? Install and run your first task | [Quick start](#quick-start) |
+| Visualize live AI session progress on a VS Code Kanban board | [Live Kanban board in VS Code](#live-kanban-board-in-vs-code-optional-recommended) |
 | See prompt examples, operating commands, and troubleshooting | [Use SDLC](#use-sdlc) |
 | Customize modules, swap providers, or add extensions | [Configure or extend SDLC](#configure-or-extend-sdlc) |
-| Explore optional VS Code dashboard, execution manager, and CLI tools | [Optional tools and artifact commands](#optional-tools-and-artifact-commands) |
+| Explore optional execution manager, runtime, and CLI tools | [Optional tools and artifact commands](#optional-tools-and-artifact-commands) |
 | Contribute to SDLC or prepare a release | [Maintain and release SDLC](#maintain-and-release-sdlc) |
 
 ## Quick start
@@ -206,6 +213,55 @@ the same delivery policy and durable context.
 > does not update copied installations. Run
 > `npx skills update --source amdluigi/sdlc` (add `-g` for global installs)
 > or rerun the repository installer, then start a fresh chat.
+
+## Live Kanban board in VS Code (optional, recommended)
+
+SDLC works completely from the skills alone, but if you use VS Code,
+installing the companion **SDLC Command Center** extension
+([`packages/sdlc-dashboard`](packages/sdlc-dashboard/README.md)) turns your
+AI session into a live, visual Kanban board right in your editor:
+
+```text
+  SDLC Repository Board (read-only, auto-attaches to your active session)
+  ┌─────────────────┬─────────────────┬─────────────────┬─────────────────┐
+  │ Not started     │ In progress     │ Blocked         │ Completed       │
+  ├─────────────────┼─────────────────┼─────────────────┼─────────────────┤
+  │ • Add docs      │ • Implement API │ • (none)        │ • Lock contract │
+  │ • Final review  │   (deps met)    │                 │ • Write failing │
+  │                 │                 │                 │   tests (red)   │
+  └─────────────────┴─────────────────┴─────────────────┴─────────────────┘
+  Recent completed work: local README, memory, changelog, or release records
+```
+
+- **Zero manual setup per session:** When SDLC starts in a trusted local Git
+  workspace, the board opens automatically once per session and follows your
+  active plan updates in real time.
+- **See prerequisites and blockers at a glance:** Track what is done, what is
+  in progress, what is blocked, and which prerequisites each task depends on,
+  alongside a separate **Recent completed work** section for the repository.
+- **Strictly read-only and private:** No prompts, transcripts, or source code
+  are written to the board, and it never approves plans, dispatches workers,
+  or enables telemetry.
+
+### Install the Kanban board extension
+
+Requires VS Code 1.85+ and Node 22+ to package the self-contained `.vsix`
+locally (no runtime dependencies are installed):
+
+```bash
+git clone https://github.com/amdluigi/sdlc.git
+cd sdlc
+npm --prefix packages ci --ignore-scripts
+npm --prefix packages run package:dashboard
+code --install-extension packages/dist/sdlc.sdlc-dashboard-0.5.3.vsix
+```
+
+- Using **VS Code Insiders**? Replace `code` with `code-insiders` (or install
+  the `.vsix` from the UI via **Extensions -> `...` -> Install from VSIX...**).
+- Reload VS Code, start a fresh chat in a trusted local Git repository, and
+  ask SDLC to work on a planned task. See the
+  [Command Center guide](packages/sdlc-dashboard/README.md) for all views,
+  sidebar controls, and troubleshooting.
 
 ## How it works
 
