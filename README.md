@@ -38,8 +38,9 @@ options below.
 
 ## Why SDLC?
 
-- **Risk-scaled depth:** Typos and small refactors stay light; API changes,
-  migrations, auth changes, and new features get deeper planning and checks.
+- **Risk-scaled depth:** Across 22 capabilities and 7 phases, small changes
+  stay light; API changes, migrations, auth changes, and new features get
+  deeper planning and checks.
 - **Non-replaceable gates:** `change-contract`, `review`,
   `operational-readiness`, and `pr-handoff` cannot be replaced by external
   skills.
@@ -49,8 +50,7 @@ options below.
   humans or other skills; loads modules only to close actual gaps.
 - **Zero telemetry by default:** No phone-home beacons or hidden hooks.
   Optional measurement, run records, and execution management stay off unless
-  explicitly enabled. Keep the 22 bundled capabilities across 7 phases, or
-  replace eligible ones.
+  explicitly enabled.
 
 [![Development managed by SDLC across seven delivery phases: inception, triage, design, implementation, verification, delivery, and operate. Verification can return the change to an earlier phase when evidence changes.](docs/images/sdlc-development-flow/01-development-lifecycle.svg)](docs/SDLC-DEVELOPMENT-FLOW.md)
 
