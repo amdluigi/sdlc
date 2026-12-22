@@ -113,7 +113,7 @@ async function concurrentRefresh(api, root, file, original, taskId) {
 exports.run = async function () {
   const root = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
   assert.ok(root, 'Select the disposable qualification workspace');
-  const extension = vscode.extensions.getExtension('sdlc.sdlc-dashboard');
+  const extension = vscode.extensions.getExtension('amdluigi.sdlc-dashboard');
   assert.ok(extension, 'Dashboard development extension must be loaded');
   // onStartupFinished activates the extension so a skill attach request can open the Command Center.
   await extension.activate();

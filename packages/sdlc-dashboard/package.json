@@ -2,8 +2,8 @@
   "name": "sdlc-dashboard",
   "displayName": "SDLC Execution Dashboard",
   "description": "Optional native execution dashboard that attaches automatically to SDLC skill sessions, with separate read-only exports and manager state.",
-  "version": "0.5.3",
-  "publisher": "sdlc",
+  "version": "0.5.4",
+  "publisher": "amdluigi",
   "repository": {
     "type": "git",
     "url": "https://github.com/amdluigi/sdlc"
