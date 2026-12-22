@@ -2,38 +2,57 @@
 
 **Stop letting AI coding agents declare victory after one green happy path.**
 
+[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Agent Skills compatible](https://img.shields.io/badge/Agent%20Skills-compatible-7c3aed.svg)](https://agentskills.io)
+[![Zero Telemetry](https://img.shields.io/badge/Telemetry-zero%20by%20default-2ea44f.svg)](#why-sdlc)
+[![Supported Hosts](https://img.shields.io/badge/Hosts-Claude%20Code%20%7C%20Copilot%20%7C%20Cursor%20%7C%20Codex-555.svg)](#quick-install)
+
 [`sdlc`](skills/sdlc) is a portable [Agent Skill](https://agentskills.io)
 that gives your coding agent senior-engineer delivery discipline without
 repeating your process in every prompt. It guides a request to one
 reviewable, verified change across seven delivery phases: inception, triage,
 design, implementation, verification, delivery, and operate.
 
-[![Development managed by SDLC across seven delivery phases: inception, triage, design, implementation, verification, delivery, and operate. Verification can return the change to an earlier phase when evidence changes.](docs/images/sdlc-development-flow/01-development-lifecycle.svg)](docs/SDLC-DEVELOPMENT-FLOW.md)
+## Quick install
+
+```bash
+npx skills add amdluigi/sdlc --skill '*'
+```
+
+Works with Claude Code, VS Code Copilot, Cursor, and Codex. For
+[offline/plugin alternatives](#offline-plugin-alternatives), see the install
+options below.
+
+<!-- TODO: Replace with real VS Code Command Center screenshot/GIF -->
+```text
+  SDLC Repository Board (read-only, auto-attaches to your active session)
+  ┌─────────────────┬─────────────────┬─────────────────┬─────────────────┐
+  │ Not started     │ In progress     │ Blocked         │ Completed       │
+  ├─────────────────┼─────────────────┼─────────────────┼─────────────────┤
+  │ • Add docs      │ • Implement API │ • (none)        │ • Lock contract │
+  │ • Final review  │   (deps met)    │                 │ • Write failing │
+  │                 │                 │                 │   tests (red)   │
+  └─────────────────┴─────────────────┴─────────────────┴─────────────────┘
+  Recent completed work: local README, memory, changelog, or release records
+```
 
 ## Why SDLC?
 
-- **Live Kanban board in VS Code (optional, recommended):** The companion
-  [Command Center extension](packages/sdlc-dashboard/README.md) automatically
-  attaches to your active AI session and renders a read-only Kanban board
-  (`Not started`, `In progress`, `Blocked`, `Completed`) plus recent
-  completed work right in your editor, so you see progress at a glance
-  without digging through chat transcripts.
-- **Evidence reuse, not blind ceremony:** SDLC inspects existing specs, CI
-  runs, diffs, and work from humans or other skills, then loads only the
-  modules needed to close actual gaps.
-- **Scales with risk:** A typo or small refactor stays light. An API change,
-  database migration, auth change, or new product feature pulls in planning,
-  test-first implementation, specialist checks, and independent review.
-- **Team-owned, version-controlled policy:** Commit `.sdlc/config.json` and
-  `.sdlc/memory/` to your repo so teammates and agents share the same rules.
-  A prompt cannot silently bypass a configured safeguard, and disabled
-  modules are always disclosed in the final report.
-- **Pluggable by design:** Keep the 22 bundled capability implementations, or
-  swap any replaceable capability for your own installed skill while keeping
-  SDLC's evidence gates.
-- **Zero telemetry by default and offline-first:** No phone-home beacons, no
-  hidden hooks, no automatic installs. Optional measurement, run records, and
-  execution management stay off unless explicitly opted in.
+- **Risk-scaled depth:** Typos and small refactors stay light; API changes,
+  migrations, auth changes, and new features get deeper planning and checks.
+- **Non-replaceable gates:** `change-contract`, `review`,
+  `operational-readiness`, and `pr-handoff` cannot be replaced by external
+  skills.
+- **Version-controlled policy:** Commit `.sdlc/config.json` and
+  `.sdlc/memory/`; prompts cannot bypass configured safeguards.
+- **Evidence reuse:** Reuses current specs, CI runs, diffs, and work from
+  humans or other skills; loads modules only to close actual gaps.
+- **Zero telemetry by default:** No phone-home beacons or hidden hooks.
+  Optional measurement, run records, and execution management stay off unless
+  explicitly enabled. Keep the 22 bundled capabilities across 7 phases, or
+  replace eligible ones.
+
+[![Development managed by SDLC across seven delivery phases: inception, triage, design, implementation, verification, delivery, and operate. Verification can return the change to an earlier phase when evidence changes.](docs/images/sdlc-development-flow/01-development-lifecycle.svg)](docs/SDLC-DEVELOPMENT-FLOW.md)
 
 ## Choose your path
 
@@ -78,6 +97,7 @@ plane's gates.
 > `core.fsmonitor` error, expand **Repository installer (offline copy or
 > symlink)** below and install from a Git clone instead.
 
+<a id="offline-plugin-alternatives"></a>
 Prefer a native plugin, offline installer, or manual copy? Pick your tool:
 
 <details>
@@ -220,18 +240,6 @@ SDLC works completely from the skills alone, but if you use VS Code,
 installing the companion **SDLC Command Center** extension
 ([`packages/sdlc-dashboard`](packages/sdlc-dashboard/README.md)) turns your
 AI session into a live, visual Kanban board right in your editor:
-
-```text
-  SDLC Repository Board (read-only, auto-attaches to your active session)
-  ┌─────────────────┬─────────────────┬─────────────────┬─────────────────┐
-  │ Not started     │ In progress     │ Blocked         │ Completed       │
-  ├─────────────────┼─────────────────┼─────────────────┼─────────────────┤
-  │ • Add docs      │ • Implement API │ • (none)        │ • Lock contract │
-  │ • Final review  │   (deps met)    │                 │ • Write failing │
-  │                 │                 │                 │   tests (red)   │
-  └─────────────────┴─────────────────┴─────────────────┴─────────────────┘
-  Recent completed work: local README, memory, changelog, or release records
-```
 
 - **Zero manual setup per session:** When SDLC starts in a trusted local Git
   workspace, the board opens automatically once per session and follows your
