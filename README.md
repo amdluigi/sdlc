@@ -237,7 +237,7 @@ the same delivery policy and durable context.
 ## Live Kanban board in VS Code (optional, recommended)
 
 SDLC works completely from the skills alone, but if you use VS Code,
-installing the companion **SDLC Command Center** extension
+installing the companion **SDLC Kanban Board** extension
 ([`packages/sdlc-dashboard`](packages/sdlc-dashboard/README.md)) turns your
 AI session into a live, visual Kanban board right in your editor:
 
@@ -261,14 +261,14 @@ git clone https://github.com/amdluigi/sdlc.git
 cd sdlc
 npm --prefix packages ci --ignore-scripts
 npm --prefix packages run package:dashboard
-code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.5.vsix
+code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.6.vsix
 ```
 
 - Using **VS Code Insiders**? Replace `code` with `code-insiders` (or install
   the `.vsix` from the UI via **Extensions -> `...` -> Install from VSIX...**).
 - Reload VS Code, start a fresh chat in a trusted local Git repository, and
   ask SDLC to work on a planned task. See the
-  [Command Center guide](packages/sdlc-dashboard/README.md) for all views,
+  [SDLC Kanban Board guide](packages/sdlc-dashboard/README.md) for all views,
   sidebar controls, and troubleshooting.
 
 ## How it works
@@ -490,7 +490,7 @@ Everything below is strictly optional and disabled by default:
 
 | Capability | Guide |
 |---|---|
-| VS Code Command Center and repository board | [Command Center and dashboard](packages/sdlc-dashboard/README.md) |
+| VS Code Kanban board and advanced views | [SDLC Kanban Board](packages/sdlc-dashboard/README.md) |
 | Try SDLC and the manual execution manager in a disposable repo | [Execution tryout](docs/EXECUTION-TRYOUT.md) |
 | Opt-in supervised native execution preview | [Native execution](docs/NATIVE-EXECUTION.md) |
 | Opt-in retry, pause, and cancellation-intent controls | [Execution controls](docs/EXECUTION-CONTROLS.md) |
@@ -561,7 +561,7 @@ in this repository and do not establish current release qualification.
 
 - [Execution tryout](docs/EXECUTION-TRYOUT.md): manual preview in a
   disposable repository.
-- [Command Center and dashboard](packages/sdlc-dashboard/README.md): optional
+- [SDLC Kanban Board](packages/sdlc-dashboard/README.md): optional
   VS Code extension for session progress and manager views.
 - [Bounded worker runtime](packages/sdlc-runtime/README.md): optional VS Code
   extension for bounded native LM execution.

@@ -457,14 +457,15 @@ test('empty provider inventory has an accessible explicit refresh state', async 
   assert.equal(host.providerCommandCalls.length,1);
   assert.equal(host.bridgeCalls.length,0);
 });
-test('Command Center contributes one default Overview and gated manager views without work', () => {
+test('Kanban Board contributes one default Overview and gated manager views without work', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname,'..','package.json'),'utf8'));
+  assert.equal(manifest.displayName,'SDLC Kanban Board');
   const container = manifest.contributes.viewsContainers.activitybar.find(
     item => item.id === 'sdlcCommandCenter'
   );
   assert.ok(container);
   assert.match(container.id,/^[A-Za-z0-9_-]+$/);
-  assert.equal(container.title,'SDLC Command Center');
+  assert.equal(container.title,'SDLC Kanban Board');
   assert.equal(container.icon,'media/command-center.svg');
   assert.ok(fs.existsSync(path.join(__dirname,'..',container.icon)));
   const viewIds = [

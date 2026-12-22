@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "kind": "sdlc-qualification-manifest",
-  "release": "1.2.22",
+  "release": "1.2.23",
   "skill": {
     "id": "sdlc",
-    "version": "1.2.22",
+    "version": "1.2.23",
     "source": "skills/sdlc",
     "discoverableSkillCount": 23,
     "moduleCount": 22,
@@ -51,7 +51,7 @@
     "files": [
       {
         "path": "SKILL.md",
-        "sha256": "5c53993b98deb78161f11c5cdab73fb61c6ab0b3746a9bc96271c2b6c15bdc62"
+        "sha256": "0297a3cc6dfd9ff924210936ecef79216e17d53bb5b1cd8f5d6d1df87be93729"
       },
       {
         "path": "assets/native-profiles/sdlc-architecture.agent.md",
@@ -534,7 +534,7 @@
         "sha256": "61a0392830aa6d3e63fd723c6c3d6b612a6f8cda5cd1b805a74c8475d3f4c9a2"
       }
     ],
-    "bundleSha256": "b99c1e3611762665962431e2aa158c387f39936726d689b9fc854ab8f2ffbd04"
+    "bundleSha256": "568c5ff3e1d5f4d67df5b5580f4fdd5f1b37afeef113901e57d1718d7d8682c8"
   },
   "profiles": [
     {

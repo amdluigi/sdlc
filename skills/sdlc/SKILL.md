@@ -5,7 +5,7 @@ license: MIT
 metadata:
   category: process
   architecture: modular
-  version: "1.2.22"
+  version: "1.2.23"
   sdlc-requires: "project-memory,project-standards,change-contract,prd,debugging,incident-response,release-launch,planning,accessibility-browser,performance-concurrency,observability,api-compatibility,data-migration,dependency-supply-chain,tdd,implementation,testing,security-auth,operational-readiness,review,pr-handoff,continuous-improvement"
 ---
 
@@ -36,12 +36,12 @@ that exact execution. The request contains only the session ID, a random
 request ID, a timestamp, and an optional execution ID. Never put prompts,
 transcripts, or other chat content in it.
 
-The optional SDLC dashboard extension opens the Command Center once per
-session in a trusted local VS Code workspace and attaches the project. A
-`blocked` result, a missing extension, or an untrusted workspace never stops
-SDLC work. Report it once as "Command Center not attached" with the code, and
-never claim attachment. Attachment never approves plans, dispatches work,
-installs anything, or enables telemetry.
+The optional SDLC Kanban Board extension (formerly SDLC Command Center) opens
+the board once per session in a trusted local VS Code workspace and attaches
+the project. A `blocked` result, a missing extension, or an untrusted
+workspace never stops SDLC work. Report "Command Center not attached" once
+with the code, and never claim attachment. Attachment never approves plans,
+dispatches work, installs anything, or enables telemetry.
 
 ## Command Center plan activity updates
 

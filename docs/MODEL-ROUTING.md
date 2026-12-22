@@ -111,7 +111,7 @@ apply; this option does not grant authorization or enable provider dispatch.
 
 ### Creating constraints from a registry snapshot
 
-In the Command Center, select a trusted local execution, explicitly refresh
+In SDLC Kanban Board, select a trusted local execution, explicitly refresh
 the provider registry, and invoke **SDLC: Copy Model Routing Constraints**.
 Choose every policy model and batch task, then each task's required
 capabilities. Save the copied JSON as a UTF-8 file and pass it to the routing

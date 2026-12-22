@@ -284,7 +284,7 @@ class CommandCenterProvider {
         ];
       default:
         return [item(`command-center-${this.name}-unavailable`,
-          'This Command Center view is unavailable','warning')];
+          'This SDLC Kanban Board view is unavailable','warning')];
     }
   }
   overviewChildren() {
