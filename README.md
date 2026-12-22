@@ -261,7 +261,7 @@ git clone https://github.com/amdluigi/sdlc.git
 cd sdlc
 npm --prefix packages ci --ignore-scripts
 npm --prefix packages run package:dashboard
-code --install-extension packages/dist/sdlc.sdlc-dashboard-0.5.3.vsix
+code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.4.vsix
 ```
 
 - Using **VS Code Insiders**? Replace `code` with `code-insiders` (or install

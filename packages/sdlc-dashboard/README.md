@@ -14,8 +14,12 @@ Node 22 or newer is required for packaging. From the public repository root:
 ```bash
 npm --prefix packages ci --ignore-scripts
 npm --prefix packages run package:dashboard
-code --install-extension packages/dist/sdlc.sdlc-dashboard-0.5.3.vsix
+code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.4.vsix
 ```
+
+If you installed `sdlc.sdlc-dashboard` from an earlier VSIX, uninstall it
+before installing `amdluigi.sdlc-dashboard`. VS Code treats them as separate
+extensions.
 
 Using **VS Code Insiders**? Replace `code` with `code-insiders`, or install
 the `.vsix` from the Extensions view menu (**`...` -> Install from VSIX...**).
@@ -25,7 +29,7 @@ invoke the exact executable for the IDE channel you currently run:
 ```powershell
 $SdlcCheckout = (Get-Location).Path
 $CurrentIde = "C:\absolute\path\to\the\currently-running-IDE\Code.exe"
-& $CurrentIde --install-extension "$SdlcCheckout\packages\dist\sdlc.sdlc-dashboard-0.5.3.vsix"
+& $CurrentIde --install-extension "$SdlcCheckout\packages\dist\amdluigi.sdlc-dashboard-0.5.4.vsix"
 ```
 
 The local package build does not need VSCE's signing-helper postinstall
