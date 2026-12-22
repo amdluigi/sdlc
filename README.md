@@ -283,7 +283,7 @@ git clone https://github.com/amdluigi/sdlc.git
 cd sdlc
 npm --prefix packages ci --ignore-scripts
 npm --prefix packages run package:dashboard
-code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.6.vsix
+code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.7.vsix
 ```
 
 ## How it works

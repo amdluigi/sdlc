@@ -2,7 +2,7 @@
   "name": "sdlc-dashboard",
   "displayName": "SDLC Kanban Board",
   "description": "Visualize SDLC session progress on a read-only Kanban board, with optional execution management views.",
-  "version": "0.5.6",
+  "version": "0.5.7",
   "publisher": "amdluigi",
   "icon": "media/marketplace-icon.png",
   "repository": {
