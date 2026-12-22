@@ -1,4 +1,5 @@
-# SDLC execution dashboard
+<a id="sdlc-execution-dashboard"></a>
+# SDLC Kanban Board
 
 An optional CommonJS JavaScript VS Code extension, separate from the portable
 Python skill bundle. It uses the host-provided `vscode` API, Node built-ins
@@ -14,7 +15,7 @@ Node 22 or newer is required for packaging. From the public repository root:
 ```bash
 npm --prefix packages ci --ignore-scripts
 npm --prefix packages run package:dashboard
-code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.4.vsix
+code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.6.vsix
 ```
 
 If you installed `sdlc.sdlc-dashboard` from an earlier VSIX, uninstall it
@@ -29,19 +30,20 @@ invoke the exact executable for the IDE channel you currently run:
 ```powershell
 $SdlcCheckout = (Get-Location).Path
 $CurrentIde = "C:\absolute\path\to\the\currently-running-IDE\Code.exe"
-& $CurrentIde --install-extension "$SdlcCheckout\packages\dist\amdluigi.sdlc-dashboard-0.5.4.vsix"
+& $CurrentIde --install-extension "$SdlcCheckout\packages\dist\amdluigi.sdlc-dashboard-0.5.6.vsix"
 ```
 
 The local package build does not need VSCE's signing-helper postinstall
 download, so keep dependency lifecycle scripts disabled. Packaging is local
 and does not publish or install the extension automatically.
 
-## SDLC Command Center
+<a id="sdlc-command-center"></a>
+## SDLC Kanban Board
 
 The read-only repository board opens as a normal tab in the main editor area,
 not a sidebar, bottom panel, split editor or separate window. It shows the
 current session plan and a separate Recent completed work section, leaving
-other extensions' sidebars untouched. In the **SDLC Command Center** sidebar,
+other extensions' sidebars untouched. In the **SDLC Kanban Board** sidebar,
 expand **Overview** and select **Open Repository Board**, or use the board
 icon in Overview's title toolbar. **SDLC: Open Repository Board** is also
 available in the Command Palette. One board tab follows the attached repository;
@@ -153,7 +155,7 @@ inspect current evidence.
 
 ## Automatic session attachment
 
-You do not open the Command Center manually during SDLC work. When the SDLC
+You do not open SDLC Kanban Board manually during SDLC work. When the SDLC
 skill starts in a Copilot session, it runs
 `skills/sdlc/scripts/command_center_attach.py`, which writes a small request
 to `.git/sdlc/command-center/attach.json` in the project. The request holds
@@ -181,7 +183,8 @@ manager data. Attachment never writes files, approves plans, dispatches
 workers, accepts results, calls providers or enables telemetry. **SDLC: Open
 Live Execution Manager** remains available for manual selection.
 
-### When the Command Center never opens
+<a id="when-the-command-center-never-opens"></a>
+### When SDLC Kanban Board never opens
 
 Automatic attachment needs both ends to be current. Merging a new version
 updates neither installed copy:
@@ -457,7 +460,7 @@ $exe = Join-Path (Split-Path (Split-Path (Get-Command code.cmd).Source)) 'Code.e
 
 All four paths must be explicitly chosen absolute paths outside consumer
 configuration. `test\host.js` exercises the installed extension API and
-actual file/TreeView transport, verifies the registered Command Center
+actual file/TreeView transport, verifies the registered Kanban Board
 providers and their accessible empty state, writes `host-result.json` only
 inside that disposable workspace, and returns. It tests
 that startup activation selects no execution data, Unicode/int64 Python parity, native

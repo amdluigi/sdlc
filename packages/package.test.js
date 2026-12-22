@@ -75,6 +75,11 @@ for (const name of ['sdlc-runtime', 'sdlc-dashboard']) {
       assert.doesNotThrow(() => require(path.join(stage, 'provider_adapter.js')));
       assert.doesNotThrow(() => require(path.join(stage, 'bridge.js')));
     } else {
+      const manifest = JSON.parse(fs.readFileSync(path.join(stage, 'package.json'), 'utf8'));
+      assert.equal(typeof manifest.icon, 'string', 'Dashboard must declare a Marketplace icon');
+      const icon = fs.readFileSync(path.join(stage, manifest.icon));
+      assert.deepEqual(icon.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+      assert.ok(icon.readUInt32BE(16) >= 128 && icon.readUInt32BE(20) >= 128);
       assert.equal(fs.existsSync(path.join(stage, 'sdlc-provider-contracts/registry.js')), true);
       assert.doesNotThrow(() => require(path.join(stage, 'command_center.js')));
       const python = spawnSync('python', [

@@ -67,7 +67,7 @@ record against an adversary who can rewrite local project data. Removing the
 new commands leaves the existing manager, snapshot, analysis and cost
 contracts unchanged.
 
-The optional Command Center exposes the same report through the explicit
+The optional SDLC Kanban Board exposes the same report through the explicit
 **SDLC: Refresh Accepted-Task Quality Evidence** command and Monitoring row.
 The fixed manager bridge checks the selected live snapshot and the inspected
 manager record before returning it; the view validates the report and
