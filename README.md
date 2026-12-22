@@ -253,16 +253,18 @@ AI session into a live, visual Kanban board right in your editor:
 
 ### Install the Kanban board extension
 
-Requires VS Code 1.85+ and Node 22+ to package the self-contained `.vsix`
-locally (no runtime dependencies are installed):
+Install [SDLC Kanban Board from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=amdluigi.sdlc-dashboard),
+or run:
 
 ```bash
-git clone https://github.com/amdluigi/sdlc.git
-cd sdlc
-npm --prefix packages ci --ignore-scripts
-npm --prefix packages run package:dashboard
-code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.6.vsix
+code --install-extension amdluigi.sdlc-dashboard
 ```
+
+Marketplace installation requires VS Code 1.85+; it does not require cloning
+this repository or installing Node.js.
+
+If you previously installed `sdlc.sdlc-dashboard` from a VSIX, uninstall it
+first. VS Code treats it and `amdluigi.sdlc-dashboard` as separate extensions.
 
 - Using **VS Code Insiders**? Replace `code` with `code-insiders` (or install
   the `.vsix` from the UI via **Extensions -> `...` -> Install from VSIX...**).
@@ -270,6 +272,19 @@ code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.6.vsix
   ask SDLC to work on a planned task. See the
   [SDLC Kanban Board guide](packages/sdlc-dashboard/README.md) for all views,
   sidebar controls, and troubleshooting.
+
+#### Build a VSIX from source (optional)
+
+Building the self-contained `.vsix` locally requires Node 22+ (no runtime
+dependencies are installed):
+
+```bash
+git clone https://github.com/amdluigi/sdlc.git
+cd sdlc
+npm --prefix packages ci --ignore-scripts
+npm --prefix packages run package:dashboard
+code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.7.vsix
+```
 
 ## How it works
 

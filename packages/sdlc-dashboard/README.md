@@ -7,6 +7,22 @@ and one fixed local Python bridge to the existing execution manager. There
 are no extension runtime dependencies, background collectors or global
 configuration changes. The optional VSIX packaging tool is build-only.
 
+## Install from the VS Code Marketplace
+
+Install [SDLC Kanban Board](https://marketplace.visualstudio.com/items?itemName=amdluigi.sdlc-dashboard)
+in VS Code 1.85+, or run:
+
+```bash
+code --install-extension amdluigi.sdlc-dashboard
+```
+
+Marketplace installation does not require a repository clone or Node.js. Use
+`code-insiders` instead of `code` for VS Code Insiders.
+
+If you installed `sdlc.sdlc-dashboard` from an earlier VSIX, uninstall it
+before installing `amdluigi.sdlc-dashboard`. VS Code treats them as separate
+extensions.
+
 ## Build and install an optional VSIX
 
 The package embeds the first-party manager scripts and contracts it needs.
@@ -15,12 +31,8 @@ Node 22 or newer is required for packaging. From the public repository root:
 ```bash
 npm --prefix packages ci --ignore-scripts
 npm --prefix packages run package:dashboard
-code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.6.vsix
+code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.7.vsix
 ```
-
-If you installed `sdlc.sdlc-dashboard` from an earlier VSIX, uninstall it
-before installing `amdluigi.sdlc-dashboard`. VS Code treats them as separate
-extensions.
 
 Using **VS Code Insiders**? Replace `code` with `code-insiders`, or install
 the `.vsix` from the Extensions view menu (**`...` -> Install from VSIX...**).
@@ -30,7 +42,7 @@ invoke the exact executable for the IDE channel you currently run:
 ```powershell
 $SdlcCheckout = (Get-Location).Path
 $CurrentIde = "C:\absolute\path\to\the\currently-running-IDE\Code.exe"
-& $CurrentIde --install-extension "$SdlcCheckout\packages\dist\amdluigi.sdlc-dashboard-0.5.6.vsix"
+& $CurrentIde --install-extension "$SdlcCheckout\packages\dist\amdluigi.sdlc-dashboard-0.5.7.vsix"
 ```
 
 The local package build does not need VSCE's signing-helper postinstall
@@ -314,7 +326,12 @@ dispatch, approval, acceptance or manager state changes.
 The exported snapshot remains read-only. Its open and refresh commands retain
 their existing behavior and never contact the execution manager.
 
-## Live manager workflow
+<a id="live-manager-workflow"></a>
+## Optional: live execution manager
+
+The live execution manager is an advanced feature of SDLC Kanban Board, not
+a separate extension. It is not needed for the board or automatic session
+tracking. Use it to inspect an existing manager-owned execution.
 
 1. In a trusted local workspace, invoke **SDLC: Open Live Execution Manager**.
    Choose one currently open local project and one manager-owned execution.
