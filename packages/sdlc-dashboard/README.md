@@ -7,6 +7,22 @@ and one fixed local Python bridge to the existing execution manager. There
 are no extension runtime dependencies, background collectors or global
 configuration changes. The optional VSIX packaging tool is build-only.
 
+## Install from the VS Code Marketplace
+
+Install [SDLC Kanban Board](https://marketplace.visualstudio.com/items?itemName=amdluigi.sdlc-dashboard)
+in VS Code 1.85+, or run:
+
+```bash
+code --install-extension amdluigi.sdlc-dashboard
+```
+
+Marketplace installation does not require a repository clone or Node.js. Use
+`code-insiders` instead of `code` for VS Code Insiders.
+
+If you installed `sdlc.sdlc-dashboard` from an earlier VSIX, uninstall it
+before installing `amdluigi.sdlc-dashboard`. VS Code treats them as separate
+extensions.
+
 ## Build and install an optional VSIX
 
 The package embeds the first-party manager scripts and contracts it needs.
@@ -17,10 +33,6 @@ npm --prefix packages ci --ignore-scripts
 npm --prefix packages run package:dashboard
 code --install-extension packages/dist/amdluigi.sdlc-dashboard-0.5.6.vsix
 ```
-
-If you installed `sdlc.sdlc-dashboard` from an earlier VSIX, uninstall it
-before installing `amdluigi.sdlc-dashboard`. VS Code treats them as separate
-extensions.
 
 Using **VS Code Insiders**? Replace `code` with `code-insiders`, or install
 the `.vsix` from the Extensions view menu (**`...` -> Install from VSIX...**).
