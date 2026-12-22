@@ -326,7 +326,12 @@ dispatch, approval, acceptance or manager state changes.
 The exported snapshot remains read-only. Its open and refresh commands retain
 their existing behavior and never contact the execution manager.
 
-## Live manager workflow
+<a id="live-manager-workflow"></a>
+## Optional: live execution manager
+
+The live execution manager is an advanced feature of SDLC Kanban Board, not
+a separate extension. It is not needed for the board or automatic session
+tracking. Use it to inspect an existing manager-owned execution.
 
 1. In a trusted local workspace, invoke **SDLC: Open Live Execution Manager**.
    Choose one currently open local project and one manager-owned execution.
